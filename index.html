@@ -276,15 +276,16 @@ body.present .present-ui{display:flex;gap:.5em;align-items:center;position:fixed
     <div><b>WMS</b><span>Web Map Service</span>a map <i>image</i></div>
     <div><b>WFS</b><span>Web Feature Service</span>the vector <i>data</i></div>
     <div><b>WCS</b><span>Web Coverage Service</span>raw <i>raster</i> values</div>
-    <div><b>WMTS</b><span>Web Map Tile Service</span>cached map <i>tiles</i></div>
+    <div><b>WMTS</b><span>Web Map Tile Service</span>the map as <i>tiles</i></div>
   </div>
   <p class="lead small">WMS: you <b>look</b> at the data. WFS: you <b>use</b> the data.</p>
-  <p class="src">Source: <a href="https://www.ogc.org/about-ogc/">ogc.org/about-ogc</a></p>
+  <p class="src">Sources: <a href="https://www.ogc.org/about-ogc/">ogc.org/about-ogc</a> (mission, 1994, 150+ standards) · <a href="https://geoserver.org/about/">geoserver.org/about</a> (the four services)</p>
 </section>
 
 <section class="ch bg bg-screen" id="bgC" data-title="What is OSGeo" data-n="C" data-grp="Background">
   <div class="kicker">C · What is OSGeo</div>
   <blockquote>“The Open Source Geospatial Foundation (OSGeo) is a not-for-profit organization whose mission is to foster global adoption of open geospatial technology.”<cite>OSGeo, About</cite></blockquote>
+  <p>Established in <b>2006</b>. It is the home of many of the open source GIS projects used today.</p>
   <h3>OSGeo projects you will meet</h3>
   <div class="chips">
     <span><b>GeoServer</b>Web Mapping</span>
@@ -294,21 +295,27 @@ body.present .present-ui{display:flex;gap:.5em;align-items:center;position:fixed
     <span><b>GeoTools</b>Geospatial Libraries</span>
     <span><b>GDAL/OGR</b>Geospatial Libraries</span>
   </div>
-  <p class="lead small"><b>FOSS4G</b>, the international conference on free and open source software for geospatial, is promoted by OSGeo; the 2026 edition was held in Hiroshima, Japan, in August.</p>
-  <p class="src">Sources: <a href="https://www.osgeo.org/about/">osgeo.org/about</a> · <a href="https://www.osgeo.org/projects/">osgeo.org/projects</a></p>
+  <p class="lead small"><b>FOSS4G</b>, the annual international conference on free and open source software for geospatial, is featured by OSGeo; the 2026 edition was hosted by Hiroshima, Japan, in August.</p>
+  <p class="src">Sources: <a href="https://www.osgeo.org/about/">osgeo.org/about</a> · <a href="https://www.osgeo.org/projects/">osgeo.org/projects</a> · <a href="https://www.osgeo.org/">osgeo.org</a> (FOSS4G 2026) · <a href="https://wiki.osgeo.org/wiki/Open_Source_GIS_History">OSGeo wiki</a> (2006)</p>
 </section>
 
 <section class="ch bg bg-screen" id="bgD" data-title="A short history" data-n="D" data-grp="Background">
   <div class="kicker">D · A short history</div>
   <blockquote>“The GeoServer founders envisioned a Geospatial Web, analogous to the World Wide Web.”<cite>GeoServer documentation, History</cite></blockquote>
+  <p>GeoServer grew up inside a larger open source GIS story. Some milestones:</p>
   <ol class="timeline">
-    <li><b>2001</b>The Open Planning Project (TOPP), a non-profit technology incubator in New York, starts GeoServer: tools for open democracy and citizen involvement in urban planning need <i>shared spatial data</i>.</li>
-    <li><b>Early years</b>The same people found <b>GeoTools</b>. The OGC is writing the <b>WFS</b> and <b>WMS</b> standards. Around GeoServer grow <b>PostGIS</b> (Refractions Research), <b>QGIS</b> and <b>OpenLayers</b> (MetaCarta).</li>
-    <li><b>OSGeo</b>GeoServer joins the Open Source Geospatial Foundation, “a new home for the project”. Since 2014 the copyright is held by OSGeo.</li>
-    <li><b>May 2025</b>The GeoServer 3 crowdfunding reaches its target.</li>
-    <li><b>2026</b>GeoServer 3.0.0 on 11 June, 3.0.2 on 19 October: the version we use today.</li>
+    <li><b>1982</b><b>GRASS GIS</b> starts at the U.S. Army Corps of Engineers: the earliest open source GIS to reach production status.</li>
+    <li><b>1994</b><b>MapServer</b> starts. The same year the Open GRASS Foundation is restructured as the <b>Open Geospatial Consortium (OGC)</b>.</li>
+    <li><b>1996</b><b>GeoTools</b> starts at the University of Leeds; GeoTools 2, built around standards, follows in 2002.</li>
+    <li><b>1998</b><b>GDAL/OGR</b> development starts.</li>
+    <li><b>2001</b><b>GeoServer</b> is started by The Open Planning Project (TOPP), a non-profit technology incubator in New York, to help citizens take part in government and urban planning by sharing spatial data. The OGC is working on WFS and WMS at the same time. <b>PostGIS</b> starts the same year, at Refractions Research.</li>
+    <li><b>2002</b><b>QGIS</b> (then Quantum GIS): first revision in version control.</li>
+    <li><b>2006</b><b>OSGeo</b> is established. <b>OpenLayers</b>, created by MetaCarta, starts.</li>
+    <li><b>2009</b>GeoServer enters the OSGeo incubation process.</li>
+    <li><b>2014</b>The GeoServer copyright moves from OpenPlans to OSGeo.</li>
+    <li><b>2025–2026</b>The GeoServer 3 crowdfunding reaches its target (May 2025); 3.0.0 is released on 11 June 2026 and 3.0.2, the version we use today, on 19 October 2026.</li>
   </ol>
-  <p class="src">Sources: <a href="https://docs.geoserver.org/main/en/user/introduction/history/">History</a> · <a href="https://docs.geoserver.org/main/en/user/introduction/license/">License</a> · <a href="https://geoserver.org/blog/">GeoServer blog</a></p>
+  <p class="src">Sources: <a href="https://wiki.osgeo.org/wiki/Open_Source_GIS_History">OSGeo wiki, Open Source GIS History</a> (GRASS, MapServer, OGC, GeoTools, GDAL, PostGIS, QGIS, OSGeo, OpenLayers, GeoServer incubation) · <a href="https://docs.geoserver.org/main/en/user/introduction/history/">GeoServer docs, History</a> (TOPP, Refractions Research, MetaCarta) · <a href="https://docs.geoserver.org/main/en/user/introduction/license/">GeoServer License</a> (copyright) · <a href="https://geoserver.org/blog/">GeoServer blog</a> (GeoServer 3)</p>
 </section>
 
 <section class="ch bg bg-screen" id="bgE" data-title="From GeoServer 2 to 3" data-n="E" data-grp="Background">
