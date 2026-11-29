@@ -141,6 +141,54 @@ button.reset{font:inherit;font-size:.85em;color:var(--muted);background:none;bor
   .wrap{display:block}
   section.ch{break-inside:avoid-page}
 }
+
+/* ---------- background part: its own look ---------- */
+.bg-band{margin:2em 0 0;padding:2.2em 2em 2em;border-radius:14px;background:linear-gradient(135deg,#0f3d63 0%,#1667a8 100%);color:#fff;position:relative}
+.bg-band .kicker{color:#bfe0ff}
+.bg-band h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:2.1em;margin:.15em 0 .3em;color:#fff}
+.bg-band p{margin:0;max-width:38em;color:rgba(255,255,255,.85)}
+.present-btn{margin-top:1.2em;font:inherit;font-weight:600;border:0;border-radius:99px;padding:.45em 1.2em;background:#fff;color:#0f3d63;cursor:pointer}
+.present-btn:hover{background:#e6f0f9}
+.kicker{font-size:.78em;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+section.bg{border-bottom:none;padding:2.2em 0 .6em}
+section.bg .kicker{font-size:.85em}
+section.bg h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.25em;margin:1.4em 0 .5em}
+.lead{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.45em;line-height:1.4;margin:.4em 0 .8em}
+.lead.small{font-size:1.15em;margin:1em 0 .4em}
+blockquote{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.35em;line-height:1.4;margin:.5em 0 1em;padding:.1em 0 .1em 1em;border-left:4px solid var(--accent)}
+blockquote cite{display:block;margin-top:.5em;font:normal .6em system-ui,sans-serif;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7em;margin:1em 0}
+.facts div{border-top:3px solid var(--accent);background:var(--bg2);border-radius:0 0 8px 8px;padding:.7em .9em;font-size:.9em;color:var(--muted)}
+.facts b{display:block;font-size:1.55em;line-height:1.15;color:var(--fg);margin-bottom:.15em}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7em}
+.svc div{border:1px solid var(--line);border-radius:10px;padding:.7em .9em;font-size:.92em}
+.svc b{display:block;font-size:1.4em;color:var(--accent)}
+.svc span{display:block;font-size:.85em;color:var(--muted);margin-bottom:.3em}
+.chips{display:flex;flex-wrap:wrap;gap:.5em}
+.chips span{border:1px solid var(--line);border-radius:99px;padding:.3em .9em;font-size:.88em;color:var(--muted);background:var(--bg2)}
+.chips b{color:var(--fg);margin-right:.4em}
+ol.timeline{list-style:none;margin:1em 0;padding:0 0 0 1.4em;border-left:3px solid var(--line)}
+ol.timeline li{position:relative;margin:0 0 1em;padding-left:.4em}
+ol.timeline li::before{content:"";position:absolute;left:-1.4em;top:.35em;width:.9em;height:.9em;margin-left:-.6em;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+ol.timeline li>b:first-child{display:block;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.2em;color:var(--accent)}
+.src{font-size:.8em;color:var(--muted);margin-top:1em}
+section.bg td:first-child{font-weight:600;white-space:nowrap}
+.workshop-start{margin:2.5em 0 0;padding-top:1em;border-top:3px solid var(--fg)}
+.workshop-start span{font-size:.85em;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+
+/* present mode: Background one screen at a time */
+.present-ui{display:none}
+body.present{overflow:hidden}
+body.present .top,body.present .bar,body.present nav.toc{display:none}
+body.present main>*:not(.cur){display:none!important}
+body.present .bg-screen.cur{position:fixed;inset:0;z-index:50;margin:0;border-radius:0;overflow:auto;padding:6vh 9vw 10vh;font-size:clamp(17px,1.55vw,30px);background:var(--bg)}
+body.present .bg-band.cur{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#0f3d63 0%,#1667a8 100%)}
+body.present .bg-band.cur h2{font-size:3em}
+body.present .box.inst,body.present .present-btn{display:none!important}
+body.present .diagram svg{max-height:42vh;margin:0 auto}
+body.present .present-ui{display:flex;gap:.5em;align-items:center;position:fixed;right:16px;bottom:14px;z-index:60;font:14px system-ui,sans-serif;color:var(--muted);background:var(--bg);padding:5px 7px;border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.present-ui button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:.25em .7em;cursor:pointer}
+@media (max-width:560px){.bg-band{padding:1.6em 1.2em}.bg-band h2{font-size:1.6em}.lead{font-size:1.2em}blockquote{font-size:1.15em}}
 </style>
 </head>
 <body>
@@ -164,7 +212,6 @@ button.reset{font:inherit;font-size:.85em;color:var(--muted);background:none;bor
   <p>Seminariile geo-spatial.org · West University of Timișoara · 4 December 2026</p>
   <p>Beginner level · 3 hours · Windows, macOS, Linux</p>
   <p>Based on the official GeoServer documentation: <a href="https://docs.geoserver.org/main/en/user/gettingstarted/">Getting Started tutorials ↗</a></p>
-  <p><a href="prezentare.html">Slides ↗</a></p>
   <p class="author">Ionut Ungurianu · Lead GIS Engineer @ Quarticle · <a href="mailto:ionut.ungurianu@quarticle.ro">ionut.ungurianu@quarticle.ro</a></p>
   <div class="how">
     <div><b>1 · Two tabs</b>Keep this page on one side and GeoServer on the other: <a href="http://localhost:8080/geoserver" target="geoserver">localhost:8080/geoserver</a>.</div>
@@ -175,48 +222,122 @@ button.reset{font:inherit;font-size:.85em;color:var(--muted);background:none;bor
   <div class="box inst" data-note="hero"></div>
 </div>
 
-<!-- ============================================================ GS3 -->
-<section class="ch" id="gs3" data-title="From GeoServer 2 to 3" data-n="★" data-grp="Background">
-  <h2>From GeoServer 2 to GeoServer 3</h2>
-  <div class="meta"><span class="tag">5 min read</span></div>
-  <p class="goal">Why there is a GeoServer 3, how it was funded, and what changed for you as a user.</p>
+<!-- ============================================================ BACKGROUND -->
+<div class="bg-band bg-screen" id="background">
+  <div class="kicker">Background</div>
+  <h2>GeoServer, open standards and open source</h2>
+  <p>Five short reads: what GeoServer is, the OGC, OSGeo, a bit of history and the move to GeoServer 3.</p>
+  <button type="button" class="present-btn" id="present">▶ Present</button>
+</div>
 
-  <h3>Why a new major version</h3>
-  <p>GeoServer 2.x was built on Spring Framework 5. The crowdfunding page put the problem plainly: <i>“By January 2025, Spring 5 will no longer receive security updates, leaving systems vulnerable.”</i> The fix was a move to current versions of Spring and to Jakarta EE, which changes how GeoServer is built and deployed, hence a new major version funded by a dedicated campaign.</p>
+<section class="ch bg bg-screen" id="bgA" data-title="What is GeoServer" data-n="A" data-grp="Background">
+  <div class="kicker">A · What is GeoServer</div>
+  <p class="lead">An open source server, written in Java, that <b>publishes geospatial data on the web using open standards</b>.</p>
+  <div class="diagram" role="img" aria-label="Data sources feed GeoServer, which serves clients through WMS, WFS, WCS and WMTS">
+  <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <g font-size="14" fill="var(--fg)">
+      <text x="10" y="18" fill="var(--muted)" font-weight="700" font-size="12" letter-spacing="1">DATA</text>
+      <g fill="var(--bg2)" stroke="var(--line)"><rect x="10" y="28" width="150" height="34" rx="6"/><rect x="10" y="70" width="150" height="34" rx="6"/><rect x="10" y="112" width="150" height="34" rx="6"/><rect x="10" y="154" width="150" height="34" rx="6"/></g>
+      <text x="22" y="50">GeoPackage</text><text x="22" y="92">Shapefile</text><text x="22" y="134">PostGIS</text><text x="22" y="176">GeoTIFF</text>
+      <rect x="275" y="55" width="210" height="110" rx="12" fill="var(--accent)"/>
+      <text x="380" y="108" fill="var(--bg)" font-size="22" font-weight="800" text-anchor="middle">GeoServer</text>
+      <text x="380" y="134" fill="var(--bg)" font-size="13" text-anchor="middle" opacity=".85">WMS · WFS · WCS · WMTS</text>
+      <text x="600" y="18" fill="var(--muted)" font-weight="700" font-size="12" letter-spacing="1">CLIENTS</text>
+      <g fill="var(--ok-soft)" stroke="var(--ok)"><rect x="600" y="28" width="150" height="34" rx="6"/><rect x="600" y="70" width="150" height="34" rx="6"/><rect x="600" y="112" width="150" height="34" rx="6"/><rect x="600" y="154" width="150" height="34" rx="6"/></g>
+      <text x="612" y="50">QGIS</text><text x="612" y="92">OpenLayers, Leaflet</text><text x="612" y="134">ArcGIS</text><text x="612" y="176">Your own app</text>
+    </g>
+    <g stroke="currentColor" style="color:var(--muted)" stroke-width="1.6" marker-end="url(#arA)">
+      <line x1="160" y1="45" x2="271" y2="85"/><line x1="160" y1="87" x2="271" y2="102"/><line x1="160" y1="129" x2="271" y2="118"/><line x1="160" y1="171" x2="271" y2="135"/>
+      <line x1="485" y1="85" x2="596" y2="45"/><line x1="485" y1="102" x2="596" y2="87"/><line x1="485" y1="118" x2="596" y2="129"/><line x1="485" y1="135" x2="596" y2="171"/>
+    </g>
+  </svg>
+  </div>
+  <div class="facts">
+    <div><b>2001</b>started at The Open Planning Project, New York</div>
+    <div><b>GeoTools</b>built on this open source Java GIS toolkit</div>
+    <div><b>GPL</b>free software, GNU GPL version 2 or later</div>
+    <div><b>OSGeo</b>an OSGeo project, with a worldwide community</div>
+  </div>
+  <p class="src">Sources: <a href="https://geoserver.org/about/">geoserver.org/about</a> · <a href="https://docs.geoserver.org/main/en/user/introduction/history/">History</a> · <a href="https://docs.geoserver.org/main/en/user/introduction/license/">License</a></p>
+</section>
 
-  <h3>A community crowdfunding</h3>
-  <ul>
-    <li>Target: <b>€550,000</b>. Camptocamp, GeoCat and GeoSolutions each committed €50,000, leaving <b>€400,000</b> to be raised from the community.</li>
-    <li>Sponsors first pledged; nobody was invoiced until the full target was reached.</li>
-    <li>In <b>May 2025</b> the project announced that the target had been met and exceeded.</li>
-    <li>The supporters include companies, public institutions (for example IGN France, DLR, NOAA's National Ocean Service, Comune di Genova, Dorset Council) and individual donors.</li>
-  </ul>
+<section class="ch bg bg-screen" id="bgB" data-title="What is the OGC" data-n="B" data-grp="Background">
+  <div class="kicker">B · What is the OGC</div>
+  <blockquote>“OGC is a trusted global convening space where leaders from across sectors collaborate to advance open standards, strengthen interoperability, and drive real-world impact.”<cite>Open Geospatial Consortium, About</cite></blockquote>
+  <div class="facts">
+    <div><b>1994</b>year the Open Geospatial Consortium was founded</div>
+    <div><b>150+</b>OGC standards</div>
+    <div><b>Interoperability</b>server and client from different teams work together</div>
+    <div><b>No lock-in</b>change one side, the other keeps working</div>
+  </div>
+  <h3>The four services GeoServer speaks</h3>
+  <div class="svc">
+    <div><b>WMS</b><span>Web Map Service</span>a map <i>image</i></div>
+    <div><b>WFS</b><span>Web Feature Service</span>the vector <i>data</i></div>
+    <div><b>WCS</b><span>Web Coverage Service</span>raw <i>raster</i> values</div>
+    <div><b>WMTS</b><span>Web Map Tile Service</span>cached map <i>tiles</i></div>
+  </div>
+  <p class="lead small">WMS: you <b>look</b> at the data. WFS: you <b>use</b> the data.</p>
+  <p class="src">Source: <a href="https://www.ogc.org/about-ogc/">ogc.org/about-ogc</a></p>
+</section>
 
-  <h3>Timeline</h3>
-  <table>
-    <tr><td>May 2025</td><td>Crowdfunding target reached, the work starts in earnest</td></tr>
-    <tr><td>11 June 2026</td><td><b>GeoServer 3.0.0</b> released</td></tr>
-    <tr><td>19 October 2026</td><td><b>GeoServer 3.0.2</b> released, the version we use today</td></tr>
-  </table>
-  <p>The 2.28.x series still gets releases (2.28.6 on the same day as 3.0.2), so existing installations can plan their upgrade.</p>
+<section class="ch bg bg-screen" id="bgC" data-title="What is OSGeo" data-n="C" data-grp="Background">
+  <div class="kicker">C · What is OSGeo</div>
+  <blockquote>“The Open Source Geospatial Foundation (OSGeo) is a not-for-profit organization whose mission is to foster global adoption of open geospatial technology.”<cite>OSGeo, About</cite></blockquote>
+  <h3>OSGeo projects you will meet</h3>
+  <div class="chips">
+    <span><b>GeoServer</b>Web Mapping</span>
+    <span><b>OpenLayers</b>Web Mapping</span>
+    <span><b>QGIS</b>Desktop Applications</span>
+    <span><b>PostGIS</b>Spatial Databases</span>
+    <span><b>GeoTools</b>Geospatial Libraries</span>
+    <span><b>GDAL/OGR</b>Geospatial Libraries</span>
+  </div>
+  <p class="lead small"><b>FOSS4G</b>, the international conference on free and open source software for geospatial, is promoted by OSGeo; the 2026 edition was held in Hiroshima, Japan, in August.</p>
+  <p class="src">Sources: <a href="https://www.osgeo.org/about/">osgeo.org/about</a> · <a href="https://www.osgeo.org/projects/">osgeo.org/projects</a></p>
+</section>
 
+<section class="ch bg bg-screen" id="bgD" data-title="A short history" data-n="D" data-grp="Background">
+  <div class="kicker">D · A short history</div>
+  <blockquote>“The GeoServer founders envisioned a Geospatial Web, analogous to the World Wide Web.”<cite>GeoServer documentation, History</cite></blockquote>
+  <ol class="timeline">
+    <li><b>2001</b>The Open Planning Project (TOPP), a non-profit technology incubator in New York, starts GeoServer: tools for open democracy and citizen involvement in urban planning need <i>shared spatial data</i>.</li>
+    <li><b>Early years</b>The same people found <b>GeoTools</b>. The OGC is writing the <b>WFS</b> and <b>WMS</b> standards. Around GeoServer grow <b>PostGIS</b> (Refractions Research), <b>QGIS</b> and <b>OpenLayers</b> (MetaCarta).</li>
+    <li><b>OSGeo</b>GeoServer joins the Open Source Geospatial Foundation, “a new home for the project”. Since 2014 the copyright is held by OSGeo.</li>
+    <li><b>May 2025</b>The GeoServer 3 crowdfunding reaches its target.</li>
+    <li><b>2026</b>GeoServer 3.0.0 on 11 June, 3.0.2 on 19 October: the version we use today.</li>
+  </ol>
+  <p class="src">Sources: <a href="https://docs.geoserver.org/main/en/user/introduction/history/">History</a> · <a href="https://docs.geoserver.org/main/en/user/introduction/license/">License</a> · <a href="https://geoserver.org/blog/">GeoServer blog</a></p>
+</section>
+
+<section class="ch bg bg-screen" id="bgE" data-title="From GeoServer 2 to 3" data-n="E" data-grp="Background">
+  <div class="kicker">E · From GeoServer 2 to GeoServer 3</div>
+  <blockquote>“By January 2025, Spring 5 will no longer receive security updates, leaving systems vulnerable.”<cite>GeoServer 3 crowdfunding page</cite></blockquote>
+  <p>GeoServer 2.x was built on Spring Framework 5. The move to current Spring and Jakarta EE changed how GeoServer is built and deployed, and was paid for by a dedicated crowdfunding campaign.</p>
+  <div class="facts">
+    <div><b>€550k</b>total target</div>
+    <div><b>3 × €50k</b>Camptocamp, GeoCat, GeoSolutions</div>
+    <div><b>€400k</b>raised from the community</div>
+    <div><b>May 2025</b>target met and exceeded</div>
+  </div>
+  <p>Sponsors pledged first and were only invoiced once the full target was reached. Supporters include companies, public institutions (IGN France, DLR, NOAA's National Ocean Service, Comune di Genova, Dorset Council…) and individual donors.</p>
   <h3>What changed</h3>
   <table>
-    <tr><th>Area</th><th>GeoServer 3</th></tr>
     <tr><td>Frameworks</td><td>Spring Framework 7, Spring Security 7, Jakarta EE Servlet API 6.1</td></tr>
-    <tr><td>Running it</td><td>Java 17 or 21; Tomcat 11 or Jetty 12.1 (GeoServer 2.28 ran on Tomcat 9)</td></tr>
-    <tr><td>Web interface</td><td>New “context-driven” navigation (work inside one workspace or layer), search field, responsive theme, dark mode, full-screen layer preview with OpenLayers 10</td></tr>
-    <tr><td>Images</td><td>Image processing migrated to the ImageN library</td></tr>
-    <tr><td>Security</td><td>The OpenID Connect (OIDC) plugin is now an official extension and takes over from the earlier Keycloak and OAuth2 plugins</td></tr>
-    <tr><td>Slimmer core</td><td>WCS 1.0 and 1.1, KML output, ArcGrid and World Image moved from the core to extensions; the H2 database is no longer provided</td></tr>
-    <tr><td>Documentation</td><td>Rewritten in Markdown (MkDocs)</td></tr>
+    <tr><td>Running it</td><td>Java 17 or 21 · Tomcat 11 or Jetty 12.1 (GeoServer 2.28 ran on Tomcat 9)</td></tr>
+    <tr><td>Interface</td><td>Context-driven navigation, search, responsive theme, dark mode, full-screen OpenLayers 10 preview</td></tr>
+    <tr><td>Images</td><td>Image processing migrated to ImageN</td></tr>
+    <tr><td>Security</td><td>OpenID Connect (OIDC) is now an official extension, taking over from the Keycloak and OAuth2 plugins</td></tr>
+    <tr><td>Slimmer core</td><td>WCS 1.0/1.1, KML output, ArcGrid and World Image moved to extensions; H2 is no longer provided</td></tr>
+    <tr><td>Docs</td><td>Rewritten in Markdown (MkDocs)</td></tr>
   </table>
-
-  <div class="box concept"><b>What did <i>not</i> change</b>The concepts. Workspaces, stores, layers, styles, layer groups, WMS and WFS work exactly as in GeoServer 2, and the data directory format is unchanged. Everything you learn today also applies to a GeoServer 2 installation; only the look of the interface differs.</div>
-
-  <div class="box doc"><b>📖 Sources</b><a href="https://geoserver.org/sponsor/gs3-crowdfunding">GeoServer 3 crowdfunding</a> · <a href="https://geoserver.org/behind%20the%20scenes/2025/05/13/gs3-crowdfunding-surpassed.html">Goal surpassed (May 2025)</a> · <a href="https://geoserver.org/announcements/vulnerability/2026/06/11/geoserver-3-0-0-released.html">GeoServer 3.0.0 released</a> · <a href="https://geoserver.org/release/3.0.0/">3.0.0 release notes</a> · <a href="https://geoserver.org/release/3.0.2/">3.0.2 release notes</a> · <a href="https://docs.geoserver.org/main/en/user/installation/upgrade3/">Upgrading to GeoServer 3</a></div>
+  <p class="lead small"><b>What did not change: the concepts.</b> Workspaces, stores, layers, styles, layer groups, WMS and WFS work as in GeoServer 2, and the data directory format is unchanged. The 2.28.x series still gets releases for existing installations.</p>
   <div class="box inst" data-note="gs3"></div>
+  <p class="src">Sources: <a href="https://geoserver.org/sponsor/gs3-crowdfunding">Crowdfunding</a> · <a href="https://geoserver.org/behind%20the%20scenes/2025/05/13/gs3-crowdfunding-surpassed.html">Goal surpassed</a> · <a href="https://geoserver.org/announcements/vulnerability/2026/06/11/geoserver-3-0-0-released.html">3.0.0 released</a> · <a href="https://geoserver.org/release/3.0.2/">3.0.2 release notes</a> · <a href="https://docs.geoserver.org/main/en/user/installation/upgrade3/">Upgrading to GeoServer 3</a></p>
 </section>
+
+<div class="workshop-start"><span>Workshop</span></div>
 
 <!-- ============================================================ 0 -->
 <section class="ch" id="ch0" data-title="Setup" data-n="0" data-grp="At home">
@@ -345,9 +466,7 @@ docker run -d --name geoserver -p 8080:8080 \
   <div class="meta"><span class="tag">15 min</span></div>
   <p class="goal">Find your way around the interface and see what a published layer looks like.</p>
 
-  <div class="box concept"><b>What GeoServer is</b>
-    <p>An open source server, written in Java, that <b>publishes geospatial data on the web using open standards</b>. It reads data (files or databases) and serves it as maps (images), vector features or rasters, through OGC services such as WMS, WFS and WCS. Any client that speaks those standards can use it: QGIS, OpenLayers, Leaflet, ArcGIS and many more.</p>
-  </div>
+  <p class="goal">New to GeoServer? Read <a href="#bgA">Background A</a> first.</p>
 
   <ol class="steps">
     <li>Open <a href="http://localhost:8080/geoserver" target="geoserver">localhost:8080/geoserver</a>. This is the <span class="ui">Welcome</span> page.</li>
@@ -639,16 +758,7 @@ docker run -d --name geoserver -p 8080:8080 \
   <div class="meta"><span class="tag">25 min</span></div>
   <p class="goal">Use what you published the way any application does: with standard requests.</p>
 
-  <div class="box concept"><b>Why OGC standards matter</b>
-    <p>The <b>OGC</b> (Open Geospatial Consortium) defines open standards for geospatial data on the web. Thanks to them, a server and a client written by different teams work together without knowing anything about each other: GeoServer with QGIS, ArcGIS, OpenLayers or Leaflet. You are not tied to one vendor.</p>
-    <table>
-      <tr><th>Service</th><th>What you get</th><th>Main requests</th></tr>
-      <tr><td><b>WMS</b> Web Map Service</td><td>a map <b>image</b> (PNG, JPEG…)</td><td>GetCapabilities, GetMap, GetFeatureInfo</td></tr>
-      <tr><td><b>WFS</b> Web Feature Service</td><td>the vector <b>data</b>: geometries and attributes (GML, GeoJSON…)</td><td>GetCapabilities, DescribeFeatureType, GetFeature</td></tr>
-      <tr><td><b>WCS</b> Web Coverage Service</td><td>the raw raster data</td><td>GetCapabilities, DescribeCoverage, GetCoverage</td></tr>
-      <tr><td><b>WMTS</b> Web Map Tile Service</td><td>the map cut into tiles</td><td>GetCapabilities, GetTile (chapter 8)</td></tr>
-    </table>
-  </div>
+  <div class="box concept"><b>Reminder</b>WMS returns a map <i>image</i>, WFS returns the <i>data</i>. Why these standards matter: <a href="#bgB">Background B</a>.</div>
 
   <h3>7.1 WMS: what the server offers</h3>
   <ol class="steps">
@@ -802,6 +912,7 @@ docker rmi docker.osgeo.org/geoserver:3.0.2</code></pre>
 </main>
 </div>
 
+<div class="present-ui" id="present-ui"><button type="button" id="p-prev" aria-label="Previous">‹</button><span id="p-count"></span><button type="button" id="p-next" aria-label="Next">›</button><button type="button" id="p-exit" aria-label="Exit">✕ Esc</button></div>
 <script src="instructor-notes.js"></script>
 <script>
 (function(){
@@ -917,6 +1028,29 @@ docker rmi docker.osgeo.org/geoserver:3.0.2</code></pre>
     document.body.classList.toggle('instructor',inst.checked);
     inst.addEventListener('change',function(){store.set('inst',inst.checked);document.body.classList.toggle('instructor',inst.checked);});
   }
+
+  /* ---------- present mode (Background, one screen at a time) ---------- */
+  var screens=[].slice.call(document.querySelectorAll('.bg-screen')),cur=0,wasFull=false;
+  function show(k){cur=Math.max(0,Math.min(screens.length-1,k));
+    screens.forEach(function(s,j){s.classList.toggle('cur',j===cur);});screens[cur].scrollTop=0;
+    document.getElementById('p-count').textContent=(cur+1)+' / '+screens.length;}
+  function present(on){
+    document.body.classList.toggle('present',on);
+    if(on){show(0);var d=document.documentElement;if(d.requestFullscreen){d.requestFullscreen().then(function(){wasFull=true;},function(){});}}
+    else{var last=screens[cur];screens.forEach(function(s){s.classList.remove('cur');});
+      if(document.fullscreenElement)document.exitFullscreen();wasFull=false;last.scrollIntoView();}
+  }
+  document.getElementById('present').addEventListener('click',function(){present(true);});
+  document.getElementById('p-prev').addEventListener('click',function(){show(cur-1);});
+  document.getElementById('p-next').addEventListener('click',function(){show(cur+1);});
+  document.getElementById('p-exit').addEventListener('click',function(){present(false);});
+  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&wasFull&&document.body.classList.contains('present'))present(false);});
+  document.addEventListener('keydown',function(e){
+    if(!document.body.classList.contains('present'))return;
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();show(cur+1);}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();show(cur-1);}
+    else if(e.key==='Escape'){present(false);}
+  });
 
   /* ---------- active chapter ---------- */
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
