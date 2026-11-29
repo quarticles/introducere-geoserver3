@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoServer 3 Workbook</title>
+<meta name="description" content="Step-by-step workbook for the Introduction to GeoServer 3 workshop, Seminariile geo-spatial.org, Timișoara, 4 December 2026.">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f5f7fa; --fg:#1d2733; --muted:#5b6876; --line:#dde3ea;
+  --accent:#1667a8; --accent-soft:#e6f0f9; --ok:#1e7d4f; --ok-soft:#e4f4ec;
+  --warn:#9a5b00; --warn-soft:#fdf3e1; --inst:#6a3fa0; --inst-soft:#f1eafa;
+  --code:#f0f3f7; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14191f; --bg2:#1b2229; --fg:#dde4eb; --muted:#9aa7b4; --line:#2c3640;
+    --accent:#6fb1ea; --accent-soft:#1c2b3a; --ok:#6fd0a0; --ok-soft:#18302a;
+    --warn:#f0b45a; --warn-soft:#33291a; --inst:#c3a3ec; --inst-soft:#2a2138; --code:#1f2830;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14191f; --bg2:#1b2229; --fg:#dde4eb; --muted:#9aa7b4; --line:#2c3640;
+  --accent:#6fb1ea; --accent-soft:#1c2b3a; --ok:#6fd0a0; --ok-soft:#18302a;
+  --warn:#f0b45a; --warn-soft:#33291a; --inst:#c3a3ec; --inst-soft:#2a2138; --code:#1f2830;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent)}
+code,pre{font-family:var(--mono);font-size:.88em}
+code{background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);padding:.8em 1em;border-radius:6px;overflow-x:auto;position:relative;margin:.6em 0;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em}
+kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;background:var(--bg2)}
+.ui{font-weight:600;white-space:nowrap}
+.ui::before{content:"";}
+h1,h2,h3{line-height:1.25}
+h2{margin:0 0 .2em;font-size:1.6em}
+h3{margin:1.6em 0 .4em;font-size:1.12em}
+table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:.4em .6em;text-align:left;vertical-align:top}
+th{background:var(--bg2)}
+
+/* layout */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.8em;padding:.55em 1em;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .brand{font-weight:700;white-space:nowrap}
+.top .brand small{font-weight:400;color:var(--muted)}
+.top .spacer{flex:1}
+.top select{display:none;max-width:52vw}
+.top label{font-size:.85em;color:var(--muted);display:flex;align-items:center;gap:.35em;white-space:nowrap;cursor:pointer}
+.top input[type=number]{width:5.2em}
+.bar{height:4px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1180px;margin:0 auto}
+nav.toc{position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);overflow:auto;padding:1.2em .8em 2em 1em;border-right:1px solid var(--line);font-size:.93em}
+nav.toc a{display:flex;justify-content:space-between;gap:.5em;padding:.3em .5em;border-radius:5px;text-decoration:none;color:var(--fg)}
+nav.toc a:hover{background:var(--bg2)}
+nav.toc a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.toc a .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85em}
+nav.toc a.done .n{color:var(--ok);font-weight:700}
+nav.toc .grp{margin:1em .5em .3em;font-size:.75em;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+main{padding:1.5em 2em 6em;min-width:0}
+section.ch{padding:1.6em 0 2em;border-bottom:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:.5em;margin:.3em 0 1em;font-size:.85em}
+.tag{padding:.1em .6em;border-radius:99px;background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
+.goal{font-size:1.02em;color:var(--muted);margin:.2em 0 1em}
+
+/* steps */
+ol.steps{list-style:none;padding:0;margin:.6em 0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:.55em .6em .55em 3.1em;border-radius:6px;margin:.15em 0}
+ol.steps>li:hover{background:var(--bg2)}
+ol.steps>li>input[type=checkbox]{position:absolute;left:.6em;top:.78em;width:1.15em;height:1.15em;accent-color:var(--ok);cursor:pointer}
+ol.steps>li::before{content:counter(s)".";position:absolute;left:2em;top:.55em;color:var(--muted);font-size:.85em;font-variant-numeric:tabular-nums}
+ol.steps>li.checked>.txt{opacity:.55}
+ol.steps>li.checked>.txt .ui{text-decoration:line-through}
+.form{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.25em .8em;margin:.4em 0;font-size:.94em}
+.form>span:nth-child(odd){color:var(--muted)}
+
+/* callouts */
+.box{border-left:4px solid var(--line);background:var(--bg2);padding:.7em 1em;border-radius:0 6px 6px 0;margin:1em 0}
+.box>b:first-child{display:block;margin-bottom:.2em}
+.box p{margin:.3em 0}
+.box.check{border-color:var(--ok);background:var(--ok-soft)}
+.box.check>b:first-child{color:var(--ok)}
+.box.concept{border-color:var(--accent);background:var(--accent-soft)}
+.box.concept>b:first-child{color:var(--accent)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.warn>b:first-child{color:var(--warn)}
+.box.doc{border-color:var(--line);font-size:.92em}
+.box.inst{border-color:var(--inst);background:var(--inst-soft);display:none}
+.box.inst>b:first-child{color:var(--inst)}
+body.instructor .box.inst{display:block}
+body.instructor .inst-only{display:revert}
+.inst-only{display:none}
+
+/* copy */
+.cp{position:absolute;top:.4em;right:.4em;font:12px system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:4px;padding:.15em .5em;cursor:pointer;opacity:.85}
+.cp:hover{opacity:1;color:var(--accent)}
+code.c{cursor:pointer;border:1px dashed transparent}
+code.c:hover{border-color:var(--accent)}
+code.c.copied,.cp.copied{outline:2px solid var(--ok)}
+
+/* tabs */
+.tabs{margin:.8em 0}
+.tabs .tb{display:flex;gap:.3em;border-bottom:1px solid var(--line)}
+.tabs .tb button{font:inherit;font-size:.9em;border:1px solid transparent;border-bottom:none;background:none;color:var(--muted);padding:.35em .9em;border-radius:6px 6px 0 0;cursor:pointer;margin-bottom:-1px}
+.tabs .tb button.on{border-color:var(--line);background:var(--bg);color:var(--fg);font-weight:600}
+.tabs .tp{display:none;padding:.4em 0}
+.tabs .tp.on{display:block}
+
+/* diagram */
+.diagram{margin:1em 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.diagram text{font-family:system-ui,sans-serif}
+
+.hero{padding:2em 0 1.2em;border-bottom:1px solid var(--line)}
+.hero h1{font-size:2.1em;margin:0 0 .2em}
+.hero p{margin:.3em 0;color:var(--muted)}
+.hero p.author{color:var(--fg);font-weight:500;margin-top:.8em}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8em;margin:1.2em 0 0}
+.how div{border:1px solid var(--line);border-radius:8px;padding:.8em 1em;background:var(--bg2);font-size:.92em}
+.how div b{display:block}
+footer{color:var(--muted);font-size:.85em;padding:2em 0}
+button.reset{font:inherit;font-size:.85em;color:var(--muted);background:none;border:1px solid var(--line);border-radius:5px;padding:.2em .7em;cursor:pointer}
+
+@media (max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  nav.toc{display:none}
+  .top select{display:block}
+  .top .brand small{display:none}
+  main{padding:1em 16px 5em}
+}
+@media (max-width:560px){
+  .top label.port span{display:none}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .form>span:nth-child(odd){margin-top:.4em}
+}
+@media print{
+  .top,nav.toc,.cp{display:none}
+  .wrap{display:block}
+  section.ch{break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="brand">GeoServer 3 <small>· workbook</small></span>
+  <select id="jump" aria-label="Chapter"></select>
+  <span class="spacer"></span>
+  <label class="port" title="If you started GeoServer on another port (e.g. 8090), change it here and every link in the workbook follows."><span>Port</span><input id="port" type="number" min="1" max="65535" value="8080"></label>
+  <label id="inst-label" hidden title="Instructor notes: timing, talking points, common pitfalls"><input id="inst" type="checkbox"> Instructor</label>
+</header>
+<div class="bar"><i id="bar"></i></div>
+
+<div class="wrap">
+<nav class="toc" id="toc" aria-label="Contents"></nav>
+
+<main>
+
+<div class="hero">
+  <h1>Introduction to GeoServer 3</h1>
+  <p>Seminariile geo-spatial.org · West University of Timișoara · 4 December 2026</p>
+  <p>Beginner level · 3 hours · Windows, macOS, Linux</p>
+  <p class="author">Ionut Ungurianu · Lead GIS Engineer @ Quarticle · <a href="mailto:ionut.ungurianu@quarticle.ro">ionut.ungurianu@quarticle.ro</a></p>
+  <div class="how">
+    <div><b>1 · Two tabs</b>Keep this page on one side and GeoServer on the other: <a href="http://localhost:8080/geoserver" target="geoserver">localhost:8080/geoserver</a>.</div>
+    <div><b>2 · Tick the steps</b>Every step has a checkbox. Your progress is saved in this browser.</div>
+    <div><b>3 · Click a <code>value</code></b>Values with a dashed border copy on click. Code blocks have a <i>Copy</i> button.</div>
+    <div><b>4 · Check</b>The green boxes tell you what you should see at the end of each chapter.</div>
+  </div>
+  <div class="box inst" data-note="hero"></div>
+</div>
+
+<!-- ============================================================ GS3 -->
+<section class="ch" id="gs3" data-title="From GeoServer 2 to 3" data-n="★" data-grp="Background">
+  <h2>From GeoServer 2 to GeoServer 3</h2>
+  <div class="meta"><span class="tag">5 min read</span></div>
+  <p class="goal">Why there is a GeoServer 3, how it was funded, and what changed for you as a user.</p>
+
+  <h3>Why a new major version</h3>
+  <p>GeoServer 2.x was built on Spring Framework 5. The crowdfunding page put the problem plainly: <i>“By January 2025, Spring 5 will no longer receive security updates, leaving systems vulnerable.”</i> The fix was a move to current versions of Spring and to Jakarta EE, which changes how GeoServer is built and deployed, hence a new major version funded by a dedicated campaign.</p>
+
+  <h3>A community crowdfunding</h3>
+  <ul>
+    <li>Target: <b>€550,000</b>. Camptocamp, GeoCat and GeoSolutions each committed €50,000, leaving <b>€400,000</b> to be raised from the community.</li>
+    <li>Sponsors first pledged; nobody was invoiced until the full target was reached.</li>
+    <li>In <b>May 2025</b> the project announced that the target had been met and exceeded.</li>
+    <li>The supporters include companies, public institutions (for example IGN France, DLR, NOAA's National Ocean Service, Comune di Genova, Dorset Council) and individual donors.</li>
+  </ul>
+
+  <h3>Timeline</h3>
+  <table>
+    <tr><td>May 2025</td><td>Crowdfunding target reached, the work starts in earnest</td></tr>
+    <tr><td>11 June 2026</td><td><b>GeoServer 3.0.0</b> released</td></tr>
+    <tr><td>19 October 2026</td><td><b>GeoServer 3.0.2</b> released, the version we use today</td></tr>
+  </table>
+  <p>The 2.28.x series still gets releases (2.28.6 on the same day as 3.0.2), so existing installations can plan their upgrade.</p>
+
+  <h3>What changed</h3>
+  <table>
+    <tr><th>Area</th><th>GeoServer 3</th></tr>
+    <tr><td>Frameworks</td><td>Spring Framework 7, Spring Security 7, Jakarta EE Servlet API 6.1</td></tr>
+    <tr><td>Running it</td><td>Java 17 or 21; Tomcat 11 or Jetty 12.1 (GeoServer 2.28 ran on Tomcat 9)</td></tr>
+    <tr><td>Web interface</td><td>New “context-driven” navigation (work inside one workspace or layer), search field, responsive theme, dark mode, full-screen layer preview with OpenLayers 10</td></tr>
+    <tr><td>Images</td><td>Image processing migrated to the ImageN library</td></tr>
+    <tr><td>Security</td><td>The OpenID Connect (OIDC) plugin is now an official extension and takes over from the earlier Keycloak and OAuth2 plugins</td></tr>
+    <tr><td>Slimmer core</td><td>WCS 1.0 and 1.1, KML output, ArcGrid and World Image moved from the core to extensions; the H2 database is no longer provided</td></tr>
+    <tr><td>Documentation</td><td>Rewritten in Markdown (MkDocs)</td></tr>
+  </table>
+
+  <div class="box concept"><b>What did <i>not</i> change</b>The concepts. Workspaces, stores, layers, styles, layer groups, WMS and WFS work exactly as in GeoServer 2, and the data directory format is unchanged. Everything you learn today also applies to a GeoServer 2 installation; only the look of the interface differs.</div>
+
+  <div class="box doc"><b>📖 Sources</b><a href="https://geoserver.org/sponsor/gs3-crowdfunding">GeoServer 3 crowdfunding</a> · <a href="https://geoserver.org/behind%20the%20scenes/2025/05/13/gs3-crowdfunding-surpassed.html">Goal surpassed (May 2025)</a> · <a href="https://geoserver.org/announcements/vulnerability/2026/06/11/geoserver-3-0-0-released.html">GeoServer 3.0.0 released</a> · <a href="https://geoserver.org/release/3.0.0/">3.0.0 release notes</a> · <a href="https://geoserver.org/release/3.0.2/">3.0.2 release notes</a> · <a href="https://docs.geoserver.org/main/en/user/installation/upgrade3/">Upgrading to GeoServer 3</a></div>
+  <div class="box inst" data-note="gs3"></div>
+</section>
+
+<!-- ============================================================ 0 -->
+<section class="ch" id="ch0" data-title="Setup" data-n="0" data-grp="At home">
+  <h2>0. Setup</h2>
+  <div class="meta"><span class="tag">at home, before the workshop</span><span class="tag">~30 min</span></div>
+  <p class="goal">GeoServer 3 running on your laptop, with the workshop data in your own folder.</p>
+
+  <div class="box warn"><b>Please do this chapter at home</b>The GeoServer image is about 1 GB. Downloading it before the workshop leaves our time for GeoServer itself.</div>
+
+  <h3>0.1 Install Docker</h3>
+  <div class="tabs">
+    <div class="tb"><button data-os="win">Windows</button><button data-os="mac">macOS</button><button data-os="linux">Linux</button></div>
+    <div class="tp" data-os="win">
+      <ol class="steps">
+        <li>Install <b>Docker Desktop</b> following <a href="https://docs.docker.com/desktop/setup/install/windows-install/">docs.docker.com/desktop/setup/install/windows-install</a>. Use the WSL 2 backend, as recommended there.</li>
+        <li>Start Docker Desktop and wait until it reports that the engine is running.</li>
+        <li>Open <b>PowerShell</b> (Start → type <i>PowerShell</i>). All Windows commands in this workbook are for PowerShell.</li>
+      </ol>
+      <div class="box warn"><b>Docker Desktop does not start?</b>The usual causes are virtualization turned off in the BIOS/UEFI or WSL missing. The Docker page above has a troubleshooting section for both.</div>
+    </div>
+    <div class="tp" data-os="mac">
+      <ol class="steps">
+        <li>Install <b>Docker Desktop</b> following <a href="https://docs.docker.com/desktop/setup/install/mac-install/">docs.docker.com/desktop/setup/install/mac-install</a>. Pick the right download: <i>Apple Silicon</i> or <i>Intel</i>.</li>
+        <li>Start Docker Desktop. The whale icon appears in the menu bar.</li>
+        <li>Open <b>Terminal</b> (<kbd>⌘</kbd>+<kbd>Space</kbd> → <i>Terminal</i>).</li>
+      </ol>
+    </div>
+    <div class="tp" data-os="linux">
+      <ol class="steps">
+        <li>Install <b>Docker Engine</b> for your distribution: <a href="https://docs.docker.com/engine/install/">docs.docker.com/engine/install</a>.</li>
+        <li>To avoid typing <code>sudo</code> before every command: <code class="c">sudo usermod -aG docker $USER</code>, then log out and back in.</li>
+      </ol>
+    </div>
+  </div>
+  <p>Check in the terminal:</p>
+<pre><code>docker --version
+docker run --rm hello-world</code></pre>
+  <p>The second command should print <i>Hello from Docker!</i></p>
+
+  <h3>0.2 Download the GeoServer image</h3>
+<pre><code>docker pull docker.osgeo.org/geoserver:3.0.2</code></pre>
+  <p>This is the official image published by the GeoServer project, version 3.0.2 (the current stable release). It runs natively on Intel/AMD and on Apple Silicon.</p>
+
+  <h3>0.3 Start GeoServer</h3>
+  <p>Create a folder for the workshop and start the container from inside it. GeoServer keeps all its configuration in the <code>geoserver_data</code> subfolder, which you can see on your disk.</p>
+  <div class="tabs">
+    <div class="tb"><button data-os="win">Windows</button><button data-os="mac">macOS</button><button data-os="linux">Linux</button></div>
+    <div class="tp" data-os="win">
+<pre class="port"><code>mkdir geoserver-workshop
+cd geoserver-workshop
+docker run -d --name geoserver -p 8080:8080 `
+  -v "${PWD}/geoserver_data:/opt/geoserver_data" `
+  docker.osgeo.org/geoserver:3.0.2</code></pre>
+      <p>The folder is created where PowerShell was when you ran <code>mkdir</code> (by default, your user folder). Open it in Explorer with <code class="c">explorer .</code></p>
+    </div>
+    <div class="tp" data-os="mac">
+<pre class="port"><code>mkdir geoserver-workshop
+cd geoserver-workshop
+docker run -d --name geoserver -p 8080:8080 \
+  -v "$PWD/geoserver_data:/opt/geoserver_data" \
+  docker.osgeo.org/geoserver:3.0.2</code></pre>
+      <p>Open the folder in Finder with <code class="c">open .</code></p>
+    </div>
+    <div class="tp" data-os="linux">
+<pre class="port"><code>mkdir geoserver-workshop
+cd geoserver-workshop
+docker run -d --name geoserver -p 8080:8080 \
+  -v "$PWD/geoserver_data:/opt/geoserver_data" \
+  docker.osgeo.org/geoserver:3.0.2</code></pre>
+      <p>The container runs as <code>root</code>, so the files it creates belong to <code>root</code>. Use <code>sudo</code> to add the raster (step 0.4) and to delete the folder at the end.</p>
+    </div>
+  </div>
+  <p>What the command does:</p>
+  <table>
+    <tr><td><code>-d</code></td><td>runs in the background</td></tr>
+    <tr><td><code>--name geoserver</code></td><td>names the container, so you can stop and start it easily</td></tr>
+    <tr><td><code>-p 8080:8080</code></td><td>port on your laptop : port inside the container</td></tr>
+    <tr><td><code>-v …/geoserver_data:/opt/geoserver_data</code></td><td>your folder becomes the GeoServer <b>data directory</b>. Because it starts empty, GeoServer fills it with its sample data on first start, Natural Earth included.</td></tr>
+  </table>
+  <p>Open <a href="http://localhost:8080/geoserver" target="geoserver">http://localhost:8080/geoserver</a>. It can take a minute until the page answers; meanwhile you can follow the log with <code class="c">docker logs -f geoserver</code> (stop following with <kbd>Ctrl</kbd>+<kbd>C</kbd>).</p>
+
+  <h3>0.4 Add the Natural Earth raster</h3>
+  <p>The vector data (<code>natural_earth.gpkg</code>) already ships with GeoServer. The raster you add yourself: <b>Natural Earth 1:50m Shaded Relief</b> (11 MB).</p>
+  <ol class="steps">
+    <li>Download <a href="SR_50M.zip">SR_50M.zip</a> (a copy hosted with this page) or get it from the source: <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/">naturalearthdata.com → 50m Shaded Relief</a>.</li>
+    <li>Unzip it into <code>geoserver-workshop/geoserver_data/data/ne/</code>, next to <code>natural_earth.gpkg</code>.</li>
+  </ol>
+  <div class="tabs">
+    <div class="tb"><button data-os="win">Windows</button><button data-os="mac">macOS</button><button data-os="linux">Linux</button></div>
+    <div class="tp" data-os="win"><p>From the <code>geoserver-workshop</code> folder, with the zip in <i>Downloads</i>:</p>
+<pre><code>Expand-Archive "$HOME\Downloads\SR_50M.zip" -DestinationPath geoserver_data\data\ne</code></pre></div>
+    <div class="tp" data-os="mac"><p>From the <code>geoserver-workshop</code> folder, with the zip in <i>Downloads</i>:</p>
+<pre><code>unzip ~/Downloads/SR_50M.zip -d geoserver_data/data/ne</code></pre></div>
+    <div class="tp" data-os="linux"><p>From the <code>geoserver-workshop</code> folder, with the zip in <i>Downloads</i> (install <code>unzip</code> with your package manager if it is missing):</p>
+<pre><code>sudo unzip ~/Downloads/SR_50M.zip -d geoserver_data/data/ne</code></pre></div>
+  </div>
+
+  <div class="box check"><b>✔ Check</b>
+    <p><a href="http://localhost:8080/geoserver" target="geoserver">localhost:8080/geoserver</a> shows the GeoServer <i>Welcome</i> page.</p>
+    <p>The folder <code>geoserver_data/data/ne/</code> contains <code>natural_earth.gpkg</code> and <code>SR_50M.tif</code> (plus <code>.tfw</code>, <code>.prj</code> and a few others).</p>
+  </div>
+
+  <h3>Useful commands</h3>
+  <table>
+    <tr><td><code class="c">docker stop geoserver</code></td><td>stop GeoServer (the configuration stays in your folder)</td></tr>
+    <tr><td><code class="c">docker start geoserver</code></td><td>start it again, e.g. after a reboot</td></tr>
+    <tr><td><code class="c">docker logs -f geoserver</code></td><td>follow the log</td></tr>
+    <tr><td><code class="c">docker rm -f geoserver</code></td><td>remove the container; the <code>geoserver_data</code> folder stays</td></tr>
+  </table>
+
+  <h3>Common problems</h3>
+  <table>
+    <tr><th>Symptom</th><th>Fix</th></tr>
+    <tr><td><i>port is already allocated</i></td><td>Port 8080 is taken. Remove the container (<code>docker rm -f geoserver</code>), run the command again with <code>-p 8090:8080</code>, and type <b>8090</b> in the <i>Port</i> box at the top of this page: every link updates.</td></tr>
+    <tr><td><i>The container name "/geoserver" is already in use</i></td><td><code class="c">docker rm -f geoserver</code>, then run the command again.</td></tr>
+    <tr><td>The page does not load</td><td>GeoServer is still starting. Wait a little and check the log.</td></tr>
+    <tr><td>The container stops by itself</td><td>Read the end of <code class="c">docker logs geoserver</code> and ask for help.</td></tr>
+    <tr><td><code>geoserver_data</code> is empty or missing</td><td>The command ran from another folder. Remove the container (<code>docker rm -f geoserver</code>), <code>cd</code> into <code>geoserver-workshop</code> and run it again.</td></tr>
+  </table>
+  <div class="box inst" data-note="ch0"></div>
+</section>
+
+<!-- ============================================================ 1 -->
+<section class="ch" id="ch1" data-title="The interface" data-n="1" data-grp="Workshop">
+  <h2>1. First look at GeoServer 3</h2>
+  <div class="meta"><span class="tag">15 min</span></div>
+  <p class="goal">Find your way around the interface and see what a published layer looks like.</p>
+
+  <div class="box concept"><b>What GeoServer is</b>
+    <p>An open source server, written in Java, that <b>publishes geospatial data on the web using open standards</b>. It reads data (files or databases) and serves it as maps (images), vector features or rasters, through OGC services such as WMS, WFS and WCS. Any client that speaks those standards can use it: QGIS, OpenLayers, Leaflet, ArcGIS and many more.</p>
+  </div>
+
+  <ol class="steps">
+    <li>Open <a href="http://localhost:8080/geoserver" target="geoserver">localhost:8080/geoserver</a>. This is the <span class="ui">Welcome</span> page.</li>
+    <li>Log in with the <span class="ui">Username</span> / <span class="ui">Password</span> fields at the top: <code class="c">admin</code> / <code class="c">geoserver</code>, then <span class="ui">Login</span>.</li>
+    <li>On the <span class="ui">Welcome</span> page, look at:
+      <ul>
+        <li>the number of layers, stores and workspaces already there (the sample data);</li>
+        <li>the two warnings about default passwords (administrator and keystore): fine on a laptop, <b>the first thing you change on a real server</b>;</li>
+        <li>the list of services: <i>Maps</i> (WMS), <i>Tile Services</i> (WMTS, TMS, WMS-C), <i>Vector data</i> (WFS), <i>Raster data and imagery</i> (WCS);</li>
+        <li>the version, at the bottom: <b>3.0.2</b>.</li>
+      </ul>
+    </li>
+    <li>Go through the menu on the left. The main sections: <span class="ui">Data</span> (where we work today), <span class="ui">Services</span>, <span class="ui">Server</span>, <span class="ui">Tile Cache</span>, <span class="ui">Security</span>.</li>
+    <li>New in GeoServer 3, at the top of the page: the <span class="ui">+ New</span> button (shortcuts to add a workspace, store, layer, layer group or style), the workspace list and the <span class="ui">Dark theme</span> switch.</li>
+    <li>Open <span class="ui">Browse Layers</span>. Find <code class="c">ne:countries</code> and click <span class="ui">OpenLayers</span>. An interactive map opens.</li>
+    <li>Click a country: GeoServer shows its attributes. That is a <i>GetFeatureInfo</i> request; more about it in chapter 7.</li>
+    <li>Back in <span class="ui">Browse Layers</span>, open the <span class="ui">All Formats</span> list for <code>ne:countries</code>: the same layer can be requested as PNG, PDF, GeoJSON, Shapefile…</li>
+    <li>Select the <code>ne</code> workspace from the workspace list at the top. GeoServer 3 switches to that workspace's <b>context</b>: the menu now shows only what belongs to it.</li>
+  </ol>
+
+  <div class="box concept"><b>The data directory</b>
+    <p>GeoServer stores its configuration (workspaces, stores, layers, styles…) as files in a folder called the <b>data directory</b>. Here, that is your <code>geoserver_data</code> folder. Open it: you will see <code>workspaces/</code>, <code>styles/</code>, <code>data/</code>… Whatever you save in the web interface ends up in this folder.</p>
+  </div>
+
+  <div class="box check"><b>✔ Check</b>You saw the <code>ne:countries</code> map in OpenLayers and found <code>geoserver_data/workspaces/ne</code> on your disk.</div>
+  <div class="box doc"><b>📖 From the documentation</b><a href="https://docs.geoserver.org/main/en/user/gettingstarted/web-admin-quickstart/">Using the web administration interface</a> · <a href="https://docs.geoserver.org/main/en/user/webadmin/">Web administration interface</a> · <a href="https://docs.geoserver.org/main/en/user/data/webadmin/browselayers/">Browse Layers</a></div>
+  <div class="box inst" data-note="ch1"></div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="ch" id="ch2" data-title="Concepts" data-n="2" data-grp="Workshop">
+  <h2>2. Concepts</h2>
+  <div class="meta"><span class="tag">10 min</span></div>
+  <p class="goal">The five GeoServer objects we use for the rest of the workshop, and how they fit together.</p>
+
+  <div class="diagram" role="img" aria-label="A workspace contains stores; a store provides layers; each layer has a style; layers can be combined in a layer group">
+  <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <g fill="none" stroke="currentColor" style="color:var(--muted)">
+      <rect x="10" y="10" width="740" height="250" rx="10" stroke-dasharray="5 4"/>
+    </g>
+    <text x="24" y="34" fill="var(--accent)" font-weight="700" font-size="15">Workspace · tutorial</text>
+    <g font-size="13" fill="var(--fg)">
+      <rect x="30" y="55" width="190" height="56" rx="7" fill="var(--bg2)" stroke="var(--line)"/>
+      <text x="42" y="77" font-weight="700">Store · NaturalEarth</text><text x="42" y="97" fill="var(--muted)">natural_earth.gpkg (vector)</text>
+      <rect x="30" y="165" width="190" height="56" rx="7" fill="var(--bg2)" stroke="var(--line)"/>
+      <text x="42" y="187" font-weight="700">Store · ShadedRelief</text><text x="42" y="207" fill="var(--muted)">SR_50M.tif (raster)</text>
+      <rect x="290" y="55" width="170" height="56" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <text x="302" y="77" font-weight="700">Layer · countries</text><text x="302" y="97" fill="var(--muted)">style: background</text>
+      <rect x="290" y="165" width="170" height="56" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <text x="302" y="187" font-weight="700">Layer · shaded</text><text x="302" y="207" fill="var(--muted)">style: raster</text>
+      <rect x="540" y="110" width="190" height="56" rx="7" fill="var(--ok-soft)" stroke="var(--ok)"/>
+      <text x="552" y="132" font-weight="700">Layer group · basemap</text><text x="552" y="152" fill="var(--muted)">shaded + countries</text>
+    </g>
+    <g stroke="currentColor" style="color:var(--muted)" stroke-width="1.5" marker-end="url(#ar)">
+      <line x1="220" y1="83" x2="286" y2="83"/><line x1="220" y1="193" x2="286" y2="193"/>
+      <line x1="460" y1="90" x2="536" y2="128"/><line x1="460" y1="186" x2="536" y2="148"/>
+    </g>
+    <text x="226" y="74" font-size="11" fill="var(--muted)">publish</text>
+    <text x="226" y="184" font-size="11" fill="var(--muted)">publish</text>
+    <text x="478" y="96" font-size="11" fill="var(--muted)">combine</text>
+  </svg>
+  </div>
+
+  <table>
+    <tr><th>Object</th><th>What it is</th><th>In this workshop</th></tr>
+    <tr><td><b>Workspace</b></td><td>A container that organizes the other items, similar to a namespace. Its name prefixes the layer names: <code>tutorial:countries</code>.</td><td><code>tutorial</code></td></tr>
+    <tr><td><b>Store</b></td><td>The connection to a data source: <i>where</i> the data is and <i>how</i> GeoServer reads it. For vector data a store can be a file, a database or a server; for raster data, a file.</td><td><code>NaturalEarth</code>, <code>ShadedRelief</code></td></tr>
+    <tr><td><b>Layer</b></td><td>A dataset from a store, published: name, title, coordinate reference system, extent, style. Only layers appear in the services.</td><td><code>countries</code>, <code>shaded</code></td></tr>
+    <tr><td><b>Style</b></td><td>The drawing rules: colours, lines, symbols, labels. The core format is <b>SLD</b> (XML, an OGC standard).</td><td><code>background</code></td></tr>
+    <tr><td><b>Layer group</b></td><td>Several layers, in order, published under one name.</td><td><code>basemap</code></td></tr>
+  </table>
+
+  <div class="box concept"><b>Namespace URI</b>Every workspace also has a <i>namespace URI</i>: a unique identifier used in the XML of the services (WFS, for example). It looks like a web address, but it does not have to point to a real page.</div>
+  <div class="box doc"><b>📖 From the documentation</b><a href="https://docs.geoserver.org/main/en/user/data/webadmin/workspaces/">Workspaces</a> · <a href="https://docs.geoserver.org/main/en/user/data/webadmin/stores/">Stores</a> · <a href="https://docs.geoserver.org/main/en/user/data/webadmin/layers/">Layers</a> · <a href="https://docs.geoserver.org/main/en/user/data/webadmin/layergroups/">Layer Groups</a></div>
+  <div class="box inst" data-note="ch2"></div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="ch" id="ch3" data-title="Vector: GeoPackage" data-n="3" data-grp="Workshop">
+  <h2>3. Publishing a GeoPackage</h2>
+  <div class="meta"><span class="tag">25 min</span><span class="tag">result: tutorial:countries</span></div>
+  <p class="goal">Create the workspace, connect GeoServer to <code>natural_earth.gpkg</code> and publish the world countries layer.</p>
+
+  <div class="box concept"><b>GeoPackage</b>An open OGC format: an SQLite database in a single file that can hold several vector tables (and rasters). Our file has the tables <i>countries</i>, <i>coastlines</i>, <i>boundary_lines_land</i>, <i>populated_places</i> and <i>disputed_areas</i>.</div>
+
+  <h3>3.1 The workspace</h3>
+  <ol class="steps">
+    <li><span class="ui">Data → Workspaces</span> → <span class="ui">Add new workspace</span>.</li>
+    <li>Fill in:
+      <div class="form">
+        <span>Name</span><span><code class="c">tutorial</code></span>
+        <span>Namespace URI</span><span><code class="c">http://localhost:8080/geoserver/tutorial</code></span>
+      </div>
+      Leave <span class="ui">Default Workspace</span> and <span class="ui">Isolated Workspace</span> unticked.</li>
+    <li>Click <span class="ui">Save</span>.</li>
+  </ol>
+
+  <h3>3.2 The store</h3>
+  <ol class="steps">
+    <li><span class="ui">Data → Stores</span> → <span class="ui">Add new Store</span>.</li>
+    <li>Under <span class="ui">Vector Data Sources</span> choose <span class="ui">GeoPackage</span>.</li>
+    <li><span class="ui">Basic Store Info</span>:
+      <div class="form">
+        <span>Workspace</span><span><code class="c">tutorial</code></span>
+        <span>Data Source Name</span><span><code class="c">NaturalEarth</code></span>
+        <span>Description</span><span><code class="c">GeoPackage of NaturalEarth data</code></span>
+      </div></li>
+    <li><span class="ui">Connection Parameters</span>:
+      <div class="form">
+        <span>database</span><span><code class="c">file:data/ne/natural_earth.gpkg</code></span>
+        <span>read_only</span><span>ticked</span>
+      </div>
+      The path is relative to the data directory. You can also use the <span class="ui">Browse…</span> button.</li>
+    <li>Click <span class="ui">Save</span>. GeoServer opens the <span class="ui">New Layer</span> page with the tables found in the file.</li>
+  </ol>
+
+  <h3>3.3 The layer</h3>
+  <ol class="steps">
+    <li>On the <code>countries</code> row click <span class="ui">Publish</span>. The <span class="ui">Edit Layer</span> page opens on the <span class="ui">Data</span> tab.</li>
+    <li><span class="ui">Basic Resource Info</span>:
+      <div class="form">
+        <span>Name</span><span><code class="c">countries</code></span>
+        <span>Title</span><span><code class="c">Countries</code></span>
+        <span>Abstract</span><span><code class="c">Sovereign states</code></span>
+      </div></li>
+    <li><span class="ui">Coordinate Reference Systems</span>: <span class="ui">Native SRS</span> is already <code>EPSG:4326</code>. Check that <span class="ui">Declared SRS</span> is <code class="c">EPSG:4326</code> and <span class="ui">SRS handling</span> is <span class="ui">Force declared</span>.</li>
+    <li><span class="ui">Bounding Boxes</span>: click <span class="ui">Compute from data</span>, then <span class="ui">Compute from native bounds</span>.</li>
+    <li>Switch to the <span class="ui">Publishing</span> tab. Under <span class="ui">WMS Settings</span>, set the <span class="ui">Default Style</span> to <code>polygon</code>.</li>
+    <li>Click <span class="ui">Save</span>.</li>
+  </ol>
+
+  <div class="box concept"><b>Native SRS, declared SRS, bounding box</b>
+    <p><b>Native</b> is the coordinate reference system the data is stored in. <b>Declared</b> is the one GeoServer advertises to clients. <span class="ui">Force declared</span> means “treat the data as being in the declared system”. When the native system is missing or wrong, or you want to publish in another system, there is <span class="ui">Reproject native to declared</span>.</p>
+    <p>The <b>bounding box</b> is the rectangle that contains the data. Clients use it to know where to zoom.</p>
+  </div>
+
+  <h3>3.4 Preview</h3>
+  <ol class="steps">
+    <li><span class="ui">Browse Layers</span> → search for <code class="c">tutorial</code> → on the <code>tutorial:countries</code> row click <span class="ui">OpenLayers</span>.</li>
+  </ol>
+
+  <div class="box check"><b>✔ Check</b><code>tutorial</code> shows up in <span class="ui">Data → Workspaces</span> and as a folder in <code>geoserver_data/workspaces/</code>. The preview shows the world countries in grey with a dark outline, and clicking a country shows its attributes (<i>NAME</i>, <i>CONTINENT</i>, <i>POP_EST</i>…).</div>
+  <div class="box warn"><b>Getting an error?</b>Most often it is the file path: it must be exactly <code>file:data/ne/natural_earth.gpkg</code>. Also check that the selected workspace is <code>tutorial</code>.</div>
+  <div class="box doc"><b>📖 From the documentation</b><a href="https://docs.geoserver.org/main/en/user/gettingstarted/geopkg-quickstart/">Publishing a GeoPackage</a> · <a href="https://docs.geoserver.org/main/en/user/data/vector/geopkg/">GeoPackage</a> · <a href="https://docs.geoserver.org/main/en/user/data/webadmin/workspaces/">Workspaces</a> · <a href="https://docs.geoserver.org/main/en/user/data/webadmin/layers/">Layers</a></div>
+  <div class="box inst" data-note="ch3"></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="ch" id="ch4" data-title="Raster: GeoTIFF" data-n="4" data-grp="Workshop">
+  <h2>4. Publishing a GeoTIFF</h2>
+  <div class="meta"><span class="tag">15 min</span><span class="tag">result: tutorial:shaded</span></div>
+  <p class="goal">Publish the shaded relief raster of the world.</p>
+
+  <div class="box concept"><b>GeoTIFF</b>A TIFF image that also carries georeferencing information; the most common raster format. Our file, <code>SR_50M.tif</code>, is the Natural Earth shaded relief at 1:50 million scale.</div>
+
+  <h3>4.1 The store</h3>
+  <ol class="steps">
+    <li><span class="ui">Data → Stores</span> → <span class="ui">Add new Store</span>. Under <span class="ui">Raster Data Sources</span> choose <span class="ui">GeoTIFF</span>.</li>
+    <li>Fill in:
+      <div class="form">
+        <span>Workspace</span><span><code class="c">tutorial</code></span>
+        <span>Data Source Name</span><span><code class="c">ShadedRelief</code></span>
+        <span>Description</span><span><code class="c">Grayscale shaded relief of land areas</code></span>
+        <span>URL</span><span><code class="c">file:data/ne/SR_50M.tif</code></span>
+      </div></li>
+    <li><span class="ui">Save</span>. On the <span class="ui">New Layer</span> page click <span class="ui">Publish</span> next to <code>SR_50M</code>.</li>
+  </ol>
+
+  <h3>4.2 The layer</h3>
+  <ol class="steps">
+    <li><span class="ui">Basic Resource Info</span>:
+      <div class="form">
+        <span>Name</span><span><code class="c">shaded</code></span>
+        <span>Title</span><span><code class="c">Shaded Relief</code></span>
+      </div></li>
+    <li>Check <span class="ui">Declared SRS</span> = <code>EPSG:4326</code> and <span class="ui">SRS handling</span> = <span class="ui">Force declared</span>. The bounding boxes should already be filled in from the file; if they are empty, click <span class="ui">Compute from data</span> and <span class="ui">Compute from native bounds</span>.</li>
+    <li><span class="ui">Publishing</span> tab → <span class="ui">Default Style</span>: <code>raster</code>.</li>
+    <li><span class="ui">Save</span>.</li>
+  </ol>
+
+  <h3>4.3 Preview</h3>
+  <ol class="steps">
+    <li><span class="ui">Browse Layers</span> → <code>tutorial:shaded</code> → <span class="ui">OpenLayers</span>.</li>
+    <li>Click the map: instead of attributes you get the <b>pixel value</b> (<code>GRAY_INDEX</code>).</li>
+  </ol>
+
+  <div class="box concept"><b>Vector vs. raster in GeoServer</b>A vector store is a <i>data store</i>, and its layers can also be served as data (WFS). A raster store is a <i>coverage store</i>, and its raw data is served through WCS. As a map image (WMS), both look the same to the client.</div>
+  <div class="box check"><b>✔ Check</b>You see the world relief in shades of grey, and clicking the map returns a number.</div>
+  <div class="box doc"><b>📖 From the documentation</b><a href="https://docs.geoserver.org/main/en/user/gettingstarted/image-quickstart/">Publishing a GeoTIFF</a> · <a href="https://docs.geoserver.org/main/en/user/data/raster/geotiff/">GeoTIFF</a></div>
+  <div class="box inst" data-note="ch4"></div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="ch" id="ch5" data-title="Layer group" data-n="5" data-grp="Workshop">
+  <h2>5. Publishing a layer group</h2>
+  <div class="meta"><span class="tag">10 min</span><span class="tag">result: tutorial:basemap</span></div>
+  <p class="goal">Combine the relief and the countries into one basemap, requested with a single name.</p>
+
+  <ol class="steps">
+    <li><span class="ui">Data → Layer Groups</span> → <span class="ui">Add new layer group</span>.</li>
+    <li>Fill in:
+      <div class="form">
+        <span>Name</span><span><code class="c">basemap</code></span>
+        <span>Title</span><span><code class="c">Basemap</code></span>
+        <span>Abstract</span><span><code class="c">Plain basemap suitable as a backdrop for geospatial data.</code></span>
+        <span>Workspace</span><span><code class="c">tutorial</code></span>
+        <span>Mode</span><span><span class="ui">Single</span></span>
+      </div></li>
+    <li>Under <span class="ui">Layers</span> click <span class="ui">Add Layer…</span> and pick <code>tutorial:shaded</code>.</li>
+    <li><span class="ui">Add Layer…</span> again and pick <code>tutorial:countries</code>.</li>
+    <li>On the <code>tutorial:countries</code> row, untick <span class="ui">Default Style</span> and choose the <code>line</code> style: we only want the borders on top of the relief.</li>
+    <li>Click <span class="ui">Generate Bounds</span>.</li>
+    <li><span class="ui">Save</span>, then preview <code>tutorial:basemap</code> from <span class="ui">Browse Layers</span>.</li>
+  </ol>
+
+  <div class="box concept"><b>Drawing order</b>The first layer in the list is drawn first, so it ends up <b>at the bottom</b>. The relief comes first, the borders are drawn over it.</div>
+
+  <h3>Layer group modes</h3>
+  <table>
+    <tr><th>Mode</th><th>In short</th></tr>
+    <tr><td><span class="ui">Single</span></td><td>A name for a list of layers. The layers stay available on their own as well. The most common choice.</td></tr>
+    <tr><td><span class="ui">Opaque Container</span></td><td>The layers are only available through the group, not on their own.</td></tr>
+    <tr><td><span class="ui">Named Tree</span></td><td>The group and its layers appear as a tree in the capabilities document.</td></tr>
+    <tr><td><span class="ui">Container Tree</span></td><td>A tree without a name: only a category, it cannot be requested as a map.</td></tr>
+    <tr><td><span class="ui">Earth Observation Tree</span></td><td>For the WMS Earth Observation profile.</td></tr>
+  </table>
+
+  <div class="box check"><b>✔ Check</b><code>tutorial:basemap</code> shows the grey relief with the country borders drawn on top.</div>
+  <div class="box doc"><b>📖 From the documentation</b><a href="https://docs.geoserver.org/main/en/user/gettingstarted/group-quickstart/">Publishing a Layer Group</a> · <a href="https://docs.geoserver.org/main/en/user/data/webadmin/layergroups/">Layer Groups</a></div>
+  <div class="box inst" data-note="ch5"></div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="ch" id="ch6" data-title="Style" data-n="6" data-grp="Workshop">
+  <h2>6. Publishing a style</h2>
+  <div class="meta"><span class="tag">15 min</span><span class="tag">result: tutorial:background</span></div>
+  <p class="goal">Create a semi-transparent style for the countries, so the relief shows through.</p>
+
+  <div class="box concept"><b>SLD (Styled Layer Descriptor)</b>The OGC standard for map styles, written in XML. A style has one or more <b>rules</b> (<code>Rule</code>), and each rule has <b>symbolizers</b>: <code>PolygonSymbolizer</code> (fill and outline), <code>LineSymbolizer</code>, <code>PointSymbolizer</code>, <code>TextSymbolizer</code> (labels), <code>RasterSymbolizer</code>.</div>
+
+  <h3>6.1 Create the style</h3>
+  <ol class="steps">
+    <li><span class="ui">Data → Styles</span> → <span class="ui">Add a new style</span>.</li>
+    <li><span class="ui">Style Data</span>:
+      <div class="form">
+        <span>Name</span><span><code class="c">background</code></span>
+        <span>Workspace</span><span><code class="c">tutorial</code></span>
+        <span>Format</span><span><code>SLD</code></span>
+      </div></li>
+    <li>Under <span class="ui">Style Content</span> → <span class="ui">Generate a default style</span>, choose <span class="ui">Polygon</span> and click <span class="ui">Generate…</span>. The editor fills with a ready-made SLD.</li>
+    <li>Click <span class="ui">Apply</span>. The <span class="ui">Publishing</span> and <span class="ui">Layer Preview</span> tabs become available.</li>
+  </ol>
+
+  <h3>6.2 Attach the style to the layer</h3>
+  <ol class="steps">
+    <li><span class="ui">Publishing</span> tab: search for <code class="c">tutorial</code> and tick <span class="ui">Default</span> for <code>tutorial:countries</code>. <span class="ui">Apply</span>.</li>
+    <li><span class="ui">Layer Preview</span> tab: pick <code>tutorial:countries</code>. Now the editor and the map are side by side.</li>
+  </ol>
+
+  <h3>6.3 Edit the style</h3>
+  <ol class="steps">
+    <li>In the editor, find the <code>&lt;Fill&gt;</code> block inside <code>PolygonSymbolizer</code> and add a line for opacity:
+<pre><code>&lt;Fill&gt;
+  &lt;CssParameter name="fill"&gt;#AAAAAA&lt;/CssParameter&gt;
+  &lt;CssParameter name="fill-opacity"&gt;0.25&lt;/CssParameter&gt;
+&lt;/Fill&gt;</code></pre>
+      Your generated colour will be different; keep it or change it.</li>
+    <li><span class="ui">Apply</span> and watch the map in <span class="ui">Layer Preview</span>.</li>
+    <li>Optional: change the rule's <code>&lt;Title&gt;</code> and look at the legend.</li>
+    <li>Optional: in <code>&lt;Stroke&gt;</code>, change <code>stroke-width</code> from <code>0.5</code> to <code>1</code>.</li>
+  </ol>
+
+  <h3>6.4 Use the style in the basemap</h3>
+  <ol class="steps">
+    <li>Open the <code>basemap</code> layer group (<span class="ui">Data → Layer Groups</span>).</li>
+    <li>On the <code>tutorial:countries</code> row tick <span class="ui">Default Style</span> again, so the group uses the layer's new default style, <code>background</code>. <span class="ui">Save</span>.</li>
+    <li>Preview <code>tutorial:basemap</code>.</li>
+  </ol>
+
+  <div class="box check"><b>✔ Check</b>In <code>tutorial:basemap</code> the countries have a semi-transparent fill and the relief shows through.</div>
+  <div class="box doc"><b>📖 From the documentation</b><a href="https://docs.geoserver.org/main/en/user/gettingstarted/style-quickstart/">Publishing a style</a> · <a href="https://docs.geoserver.org/main/en/user/styling/">Styling</a></div>
+  <div class="box inst" data-note="ch6"></div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="ch" id="ch7" data-title="WMS and WFS" data-n="7" data-grp="Workshop">
+  <h2>7. OGC services: WMS and WFS</h2>
+  <div class="meta"><span class="tag">25 min</span></div>
+  <p class="goal">Use what you published the way any application does: with standard requests.</p>
+
+  <div class="box concept"><b>Why OGC standards matter</b>
+    <p>The <b>OGC</b> (Open Geospatial Consortium) defines open standards for geospatial data on the web. Thanks to them, a server and a client written by different teams work together without knowing anything about each other: GeoServer with QGIS, ArcGIS, OpenLayers or Leaflet. You are not tied to one vendor.</p>
+    <table>
+      <tr><th>Service</th><th>What you get</th><th>Main requests</th></tr>
+      <tr><td><b>WMS</b> Web Map Service</td><td>a map <b>image</b> (PNG, JPEG…)</td><td>GetCapabilities, GetMap, GetFeatureInfo</td></tr>
+      <tr><td><b>WFS</b> Web Feature Service</td><td>the vector <b>data</b>: geometries and attributes (GML, GeoJSON…)</td><td>GetCapabilities, DescribeFeatureType, GetFeature</td></tr>
+      <tr><td><b>WCS</b> Web Coverage Service</td><td>the raw raster data</td><td>GetCapabilities, DescribeCoverage, GetCoverage</td></tr>
+      <tr><td><b>WMTS</b> Web Map Tile Service</td><td>the map cut into tiles</td><td>GetCapabilities, GetTile (chapter 8)</td></tr>
+    </table>
+  </div>
+
+  <h3>7.1 WMS: what the server offers</h3>
+  <ol class="steps">
+    <li>Open the capabilities document:<br>
+      <a href="http://localhost:8080/geoserver/tutorial/wms?service=WMS&amp;version=1.3.0&amp;request=GetCapabilities" target="geoserver">http://localhost:8080/geoserver/tutorial/wms?service=WMS&amp;version=1.3.0&amp;request=GetCapabilities</a></li>
+    <li>Find your layers in the XML (<code>countries</code>, <code>shaded</code>, <code>basemap</code>), their coordinate systems and styles. This is exactly what QGIS reads when you add a server.</li>
+  </ol>
+  <div class="box concept"><b>Workspace services</b>The URL contains <code>/tutorial/</code>: this is a <i>virtual service</i> that only sees the layers of the <code>tutorial</code> workspace. Without it (<code>/geoserver/wms</code>) you get every layer on the server.</div>
+
+  <h3>7.2 WMS: a map from a URL</h3>
+  <ol class="steps">
+    <li>Open the basemap as a PNG image:<br>
+      <a href="http://localhost:8080/geoserver/tutorial/wms?service=WMS&amp;version=1.1.1&amp;request=GetMap&amp;layers=tutorial:basemap&amp;styles=&amp;bbox=-180,-90,180,90&amp;width=1000&amp;height=500&amp;srs=EPSG:4326&amp;format=image/png" target="geoserver">GetMap · whole world</a></li>
+    <li>Read the parameters in the address bar: <code>layers</code>, <code>bbox</code> (minx,miny,maxx,maxy), <code>width</code>/<code>height</code>, <code>srs</code>, <code>format</code>.</li>
+    <li>Change <code>bbox</code> to Europe: <code class="c">-12,34,42,62</code>.</li>
+    <li>Change <code>bbox</code> to Romania: <code class="c">20,43.5,30,48.5</code>, with <code>width=800&amp;height=400</code>.</li>
+    <li>Change <code>format=image/png</code> to <code class="c">image/jpeg</code>, then to <code class="c">application/pdf</code>.</li>
+    <li>Change <code>layers</code> to <code class="c">tutorial:countries</code> and add <code class="c">&amp;transparent=true</code>.</li>
+  </ol>
+
+  <h3>7.3 WFS: the data, not the picture</h3>
+  <ol class="steps">
+    <li>The first 5 countries, as GeoJSON:<br>
+      <a href="http://localhost:8080/geoserver/tutorial/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=tutorial:countries&amp;count=5&amp;outputFormat=application/json" target="geoserver">GetFeature · 5 countries, GeoJSON</a></li>
+    <li>Only Romania, with a CQL filter:<br>
+      <a href="http://localhost:8080/geoserver/tutorial/ows?service=WFS&amp;version=2.0.0&amp;request=GetFeature&amp;typeNames=tutorial:countries&amp;outputFormat=application/json&amp;propertyName=NAME,POP_EST,CONTINENT&amp;CQL_FILTER=NAME='Romania'" target="geoserver">GetFeature · CQL_FILTER=NAME='Romania'</a></li>
+    <li>Change the filter: <code class="c">CONTINENT='Europe'</code>, then <code class="c">POP_EST&gt;100000000</code>.</li>
+    <li>The same filter works on WMS. Only Europe, as a map:<br>
+      <a href="http://localhost:8080/geoserver/tutorial/wms?service=WMS&amp;version=1.1.1&amp;request=GetMap&amp;layers=tutorial:countries&amp;styles=&amp;bbox=-180,-90,180,90&amp;width=1000&amp;height=500&amp;srs=EPSG:4326&amp;format=image/png&amp;CQL_FILTER=CONTINENT='Europe'" target="geoserver">GetMap · CQL_FILTER=CONTINENT='Europe'</a></li>
+  </ol>
+  <div class="box concept"><b>CQL</b>A simple filter language, close to an SQL WHERE clause. <code>CQL_FILTER</code> is a GeoServer-specific (vendor) parameter, very handy for quick tests in a URL. The equivalent OGC standard is <i>Filter Encoding</i> (XML).</div>
+
+  <h3>7.4 Optional: in QGIS</h3>
+  <div class="tabs">
+    <div class="tb"><button>WMS</button><button>WFS</button></div>
+    <div class="tp">
+      <ol class="steps">
+        <li><span class="ui">Layer → Add Layer → Add WMS/WMTS Layer…</span> → <span class="ui">New</span>.</li>
+        <li>Name: <code class="c">GeoServer workshop</code>, URL: <code class="c">http://localhost:8080/geoserver/tutorial/wms</code>. <span class="ui">OK</span> → <span class="ui">Connect</span>.</li>
+        <li>Pick <code>basemap</code> → <span class="ui">Add</span>.</li>
+      </ol>
+    </div>
+    <div class="tp">
+      <ol class="steps">
+        <li><span class="ui">Layer → Add Layer</span> → the WFS / OGC API - Features entry → <span class="ui">New</span>.</li>
+        <li>URL: <code class="c">http://localhost:8080/geoserver/tutorial/ows</code>. <span class="ui">OK</span> → <span class="ui">Connect</span>.</li>
+        <li>Pick <code>countries</code> → <span class="ui">Add</span>. Open the attribute table: this is real data, not a picture.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="box check"><b>✔ Check</b>You got a PNG through GetMap, GeoJSON through GetFeature, and filtered the data with CQL.</div>
+  <div class="box doc"><b>📖 From the documentation</b><a href="https://docs.geoserver.org/main/en/user/services/wms/">WMS</a> · <a href="https://docs.geoserver.org/main/en/user/services/wfs/">WFS</a> · <a href="https://docs.geoserver.org/main/en/user/tutorials/cql/cql_tutorial/">CQL tutorial</a></div>
+  <div class="box inst" data-note="ch7"></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="ch" id="ch8" data-title="Bonus: GeoWebCache" data-n="8" data-grp="Bonus">
+  <h2>8. Bonus: GeoWebCache</h2>
+  <div class="meta"><span class="tag">15 min</span><span class="tag">bonus</span></div>
+  <p class="goal">See how map tiles are served from a cache, and why that matters.</p>
+
+  <div class="box concept"><b>GeoWebCache</b>
+    <p>A tile server built into GeoServer. It sits between the client and the WMS: the first request for a tile is drawn by GeoServer and stored; later requests for the same tile come straight from the cache, without drawing the map again.</p>
+    <p><b>Gridset</b>: the fixed grid of tiles (coordinate system, extent, zoom levels, tile size). The defaults are <code>EPSG:4326</code> and <code>EPSG:900913</code> (Web Mercator, the one used by most web maps). Requests that do not match the grid cannot be cached.</p>
+  </div>
+
+  <h3>8.1 Cached layers</h3>
+  <ol class="steps">
+    <li><span class="ui">Tile Cache → Tile Layers</span>. Your layers (<code>tutorial:countries</code>, <code>tutorial:shaded</code>, <code>tutorial:basemap</code>) are already here: by default GeoServer creates a tile layer for every new layer and layer group.</li>
+    <li>Look at the <span class="ui">Disk Used</span> column for <code>tutorial:basemap</code>: nothing cached yet.</li>
+    <li>Have a look at <span class="ui">Tile Cache → Gridsets</span> and <span class="ui">Tile Cache → Tile Cache Settings</span>.</li>
+  </ol>
+
+  <h3>8.2 HIT or MISS</h3>
+  <ol class="steps">
+    <li>Open your browser's developer tools: <kbd>F12</kbd> (macOS: <kbd>⌥</kbd>+<kbd>⌘</kbd>+<kbd>I</kbd>) → <b>Network</b> tab.</li>
+    <li>Request a single tile from the cache:<br>
+      <a href="http://localhost:8080/geoserver/gwc/service/wmts?SERVICE=WMTS&amp;REQUEST=GetTile&amp;VERSION=1.0.0&amp;LAYER=tutorial:basemap&amp;STYLE=&amp;TILEMATRIXSET=EPSG:900913&amp;TILEMATRIX=EPSG:900913:3&amp;TILEROW=2&amp;TILECOL=4&amp;FORMAT=image/png" target="geoserver">WMTS GetTile · tutorial:basemap, zoom 3</a></li>
+    <li>In Network, click the request → <b>Headers</b> → <i>Response Headers</i>. Find <code>geowebcache-cache-result: MISS</code>: the tile was just drawn.</li>
+    <li>Reload the page (<kbd>F5</kbd>). Now it says <code>geowebcache-cache-result: HIT</code>: the tile came from the cache.</li>
+    <li>Look at <code>geowebcache-gridset</code>, <code>geowebcache-tile-index</code> and <code>geowebcache-crs</code> as well.</li>
+  </ol>
+  <table>
+    <tr><th>Value</th><th>Meaning</th></tr>
+    <tr><td><code>HIT</code></td><td>the tile was found in the cache</td></tr>
+    <tr><td><code>MISS</code></td><td>the tile was not in the cache and was fetched from the data source</td></tr>
+    <tr><td><code>WMS</code></td><td>the request was passed on to the WMS (e.g. GetFeatureInfo)</td></tr>
+    <tr><td><code>OTHER</code></td><td>a default blank tile or an error</td></tr>
+  </table>
+
+  <h3>8.3 Seeding: filling the cache in advance</h3>
+  <ol class="steps">
+    <li>In <span class="ui">Tile Layers</span>, on the <code>tutorial:basemap</code> row, click <span class="ui">Seed/Truncate</span>.</li>
+    <li>Under <i>Create a new task</i>: <i>Type of operation</i> = <i>Seed - generate missing tiles</i>, <i>Grid Set</i> = <code>EPSG:900913</code>, <i>Format</i> = <code>image/png</code>, <i>Zoom start</i> = <code>00</code>, <i>Zoom stop</i> = <code>04</code>. Click <span class="ui">Submit</span>.</li>
+    <li>Back in <span class="ui">Tile Layers</span>, <span class="ui">Disk Used</span> has grown. The tiles are stored under <code>geoserver_data/gwc/</code>.</li>
+    <li>From the <span class="ui">Preview</span> list choose <code>EPSG:900913 / png</code> and pan around: zoom levels 0–4 load straight from the cache.</li>
+    <li>When you are done, clear the layer's cache with <span class="ui">Empty</span>.</li>
+  </ol>
+
+  <div class="box warn"><b>Cache and changing data</b>Cached tiles do not redraw themselves. If the data or the style changed and the map still looks old, empty the cache for that layer (<span class="ui">Empty</span>, or <i>Truncate</i> in the seed form).</div>
+  <div class="box check"><b>✔ Check</b>You saw <code>MISS</code> on the first request and <code>HIT</code> on the second.</div>
+  <div class="box doc"><b>📖 From the documentation</b><a href="https://docs.geoserver.org/main/en/user/geowebcache/">GeoWebCache</a> · <a href="https://docs.geoserver.org/main/en/user/geowebcache/webadmin/defaults/">Caching defaults</a> · <a href="https://docs.geoserver.org/main/en/user/geowebcache/webadmin/layers/">Tile Layers</a> · <a href="https://docs.geoserver.org/main/en/user/geowebcache/webadmin/gridsets/">Gridsets</a> · <a href="https://docs.geoserver.org/main/en/user/geowebcache/seeding/">Seeding</a> · <a href="https://docs.geoserver.org/main/en/user/geowebcache/responseheaders/">Response headers</a></div>
+  <div class="box inst" data-note="ch8"></div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="ch" id="ch9" data-title="Wrap-up" data-n="✓" data-grp="End">
+  <h2>Wrap-up</h2>
+  <div class="meta"><span class="tag">5 min</span></div>
+
+  <h3>Now I know</h3>
+  <ol class="steps">
+    <li>What GeoServer is and which problem it solves.</li>
+    <li>What OGC standards are and why they matter: WMS for images, WFS for data.</li>
+    <li>What a <b>workspace</b>, <b>store</b>, <b>layer</b>, <b>style</b> and <b>layer group</b> are, and how they connect.</li>
+    <li>How to publish vector data from a GeoPackage.</li>
+    <li>How to publish a raster from a GeoTIFF.</li>
+    <li>How to create and edit an SLD style.</li>
+    <li>How to request a map and data straight from a URL, and filter them with CQL.</li>
+    <li>Where GeoServer keeps its configuration: the data directory.</li>
+  </ol>
+
+  <h3>Where to go next</h3>
+  <ul>
+    <li><b>PostGIS</b>: data in a database instead of files (<a href="https://docs.geoserver.org/main/en/user/gettingstarted/postgis-quickstart/">Publishing a PostGIS table</a>).</li>
+    <li><b>Security</b>: users, roles, per-layer access (<a href="https://docs.geoserver.org/main/en/user/security/">Security</a>).</li>
+    <li><b>REST API</b>: everything you did today in the web interface can be automated (<a href="https://docs.geoserver.org/main/en/user/rest/">REST</a>).</li>
+    <li><b>Production</b>: <a href="https://docs.geoserver.org/main/en/user/production/">Running in a production environment</a>.</li>
+    <li>The full documentation: <a href="https://docs.geoserver.org/main/en/user/">docs.geoserver.org</a> · the project: <a href="https://geoserver.org">geoserver.org</a>.</li>
+  </ul>
+
+  <div class="box warn"><b>Before you put a GeoServer on the internet</b>
+    <p>Change the <code>admin</code> password and the keystore password (the two warnings on the <span class="ui">Welcome</span> page). Keep GeoServer up to date and follow the announcements on the <a href="https://geoserver.org/blog/">GeoServer blog</a>, including the security ones.</p>
+  </div>
+
+  <h3>Clean up</h3>
+<pre><code>docker rm -f geoserver
+docker rmi docker.osgeo.org/geoserver:3.0.2</code></pre>
+  <p>Then delete the <code>geoserver-workshop</code> folder (on Linux: <code>sudo rm -r geoserver-workshop</code>). Want to keep working? Keep it: everything you configured today is in there.</p>
+
+  <footer>
+    <p>Workbook for the workshop <i>Introduction to GeoServer 3</i>, Seminariile geo-spatial.org, Timișoara, 4 December 2026.<br>
+    Ionut Ungurianu, Lead GIS Engineer @ Quarticle · <a href="mailto:ionut.ungurianu@quarticle.ro">ionut.ungurianu@quarticle.ro</a><br>
+    The steps follow the <i>Getting Started</i> tutorials in the <a href="https://docs.geoserver.org/main/en/user/gettingstarted/">official GeoServer documentation</a>.<br>
+    Data: <a href="https://www.naturalearthdata.com">Natural Earth</a>, public domain. Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <p><button class="reset" id="reset">Reset progress</button></p>
+  </footer>
+</section>
+
+</main>
+</div>
+
+<script src="instructor-notes.js"></script>
+<script>
+(function(){
+  var store = {
+    get:function(k,d){try{var v=localStorage.getItem('gs3wb:'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+    set:function(k,v){try{localStorage.setItem('gs3wb:'+k,JSON.stringify(v));}catch(e){}}
+  };
+
+  /* ---------- instructor notes (local file, not published) ---------- */
+  var notes=window.INSTRUCTOR_NOTES;
+  document.querySelectorAll('.box.inst[data-note]').forEach(function(b){
+    if(notes&&notes[b.dataset.note]) b.innerHTML=notes[b.dataset.note]; else b.remove();
+  });
+
+  /* ---------- table of contents ---------- */
+  var sections=[].slice.call(document.querySelectorAll('section.ch'));
+  var toc=document.getElementById('toc'), jump=document.getElementById('jump'), lastGrp=null;
+  sections.forEach(function(s){
+    if(s.dataset.grp!==lastGrp){lastGrp=s.dataset.grp;var g=document.createElement('div');g.className='grp';g.textContent=lastGrp;toc.appendChild(g);}
+    var a=document.createElement('a');a.href='#'+s.id;a.dataset.for=s.id;
+    a.innerHTML='<span>'+s.dataset.n+' · '+s.dataset.title+'</span><span class="n"></span>';
+    toc.appendChild(a);
+    var o=document.createElement('option');o.value=s.id;o.textContent=s.dataset.n+' · '+s.dataset.title;jump.appendChild(o);
+  });
+  jump.addEventListener('change',function(){location.hash=jump.value;});
+
+  /* ---------- tabs (OS tabs stay in sync) ---------- */
+  function guessOS(){var p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';p=p.toLowerCase();
+    if(p.indexOf('win')>-1)return'win';if(p.indexOf('mac')>-1)return'mac';if(p.indexOf('linux')>-1)return'linux';return'win';}
+  var os=store.get('os',guessOS());
+  function showTab(tabs,i){
+    tabs.querySelectorAll('.tb button').forEach(function(b,j){b.classList.toggle('on',i===j);});
+    tabs.querySelectorAll('.tp').forEach(function(p,j){p.classList.toggle('on',i===j);});
+  }
+  function setOS(v){os=v;store.set('os',v);
+    document.querySelectorAll('.tabs').forEach(function(t){
+      var bs=[].slice.call(t.querySelectorAll('.tb button'));
+      var i=bs.findIndex(function(b){return b.dataset.os===v;}); if(i>-1)showTab(t,i);
+    });}
+  document.querySelectorAll('.tabs').forEach(function(t){
+    var bs=[].slice.call(t.querySelectorAll('.tb button'));
+    bs.forEach(function(b,i){b.addEventListener('click',function(){ if(b.dataset.os)setOS(b.dataset.os); else showTab(t,i); });});
+    showTab(t,0);
+  });
+  setOS(os);
+
+  /* ---------- checkboxes and progress ---------- */
+  var done=store.get('done',{});
+  var all=[];
+  sections.forEach(function(s){
+    s.querySelectorAll('ol.steps').forEach(function(ol,oi){
+      [].slice.call(ol.children).forEach(function(li,li_i){
+        var id=s.id+'-'+oi+'-'+li_i;
+        var wrap=document.createElement('div');wrap.className='txt';
+        while(li.firstChild)wrap.appendChild(li.firstChild);
+        var cb=document.createElement('input');cb.type='checkbox';cb.setAttribute('aria-label','Step done');
+        li.appendChild(cb);li.appendChild(wrap);
+        cb.checked=!!done[id];li.classList.toggle('checked',cb.checked);
+        cb.addEventListener('change',function(){done[id]=cb.checked;li.classList.toggle('checked',cb.checked);store.set('done',done);progress();});
+        all.push({id:id,sec:s.id});
+      });
+    });
+  });
+  function progress(){
+    var n=0;all.forEach(function(x){if(done[x.id])n++;});
+    document.getElementById('bar').style.width=(all.length?100*n/all.length:0)+'%';
+    sections.forEach(function(s){
+      var mine=all.filter(function(x){return x.sec===s.id;}),k=mine.filter(function(x){return done[x.id];}).length;
+      var a=toc.querySelector('a[data-for="'+s.id+'"]');
+      a.querySelector('.n').textContent=mine.length?(k===mine.length?'✓':k+'/'+mine.length):'';
+      a.classList.toggle('done',mine.length>0&&k===mine.length);
+    });
+  }
+  progress();
+  document.getElementById('reset').addEventListener('click',function(){
+    if(!confirm('Clear all ticks?'))return; done={};store.set('done',done);
+    document.querySelectorAll('ol.steps>li').forEach(function(li){li.classList.remove('checked');li.querySelector('input').checked=false;});progress();});
+
+  /* ---------- copy ---------- */
+  function copy(text,el){
+    function ok(){el.classList.add('copied');setTimeout(function(){el.classList.remove('copied');},900);}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(ok,fallback);}else fallback();
+    function fallback(){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(t);}
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b=document.createElement('button');b.className='cp';b.type='button';b.textContent='Copy';
+    b.addEventListener('click',function(){copy(pre.querySelector('code').innerText.replace(/\n$/,''),b);});
+    pre.appendChild(b);
+  });
+  document.querySelectorAll('code.c').forEach(function(c){c.title='Click to copy';c.addEventListener('click',function(){copy(c.innerText,c);});});
+
+  /* ---------- port ---------- */
+  var portIn=document.getElementById('port');
+  var targets=[].slice.call(document.querySelectorAll('a[href*="localhost:8080"], code, pre'));
+  targets.forEach(function(el){ if(el.tagName==='A'){el.dataset.h=el.getAttribute('href');el.dataset.t=el.textContent;} else if(!el.querySelector('code')) el.dataset.t=el.textContent; });
+  function applyPort(p){
+    p=String(parseInt(p,10)||8080);
+    targets.forEach(function(el){
+      if(el.tagName==='A'){el.setAttribute('href',el.dataset.h.replace('localhost:8080','localhost:'+p));
+        if(el.dataset.t.indexOf('localhost:8080')>-1)el.textContent=el.dataset.t.split('localhost:8080').join('localhost:'+p);}
+      else if(el.dataset.t!==undefined && /localhost:8080|-p 8080:8080/.test(el.dataset.t)){
+        el.textContent=el.dataset.t.split('localhost:8080').join('localhost:'+p).split('-p 8080:8080').join('-p '+p+':8080');}
+    });
+  }
+  portIn.value=store.get('port',8080);applyPort(portIn.value);
+  portIn.addEventListener('input',function(){store.set('port',portIn.value);applyPort(portIn.value);});
+
+  /* ---------- instructor mode (only when instructor-notes.js is present) ---------- */
+  if(notes){
+    document.getElementById('inst-label').hidden=false;
+    var inst=document.getElementById('inst');
+    inst.checked=store.get('inst',false)||location.hash==='#instructor';
+    document.body.classList.toggle('instructor',inst.checked);
+    inst.addEventListener('change',function(){store.set('inst',inst.checked);document.body.classList.toggle('instructor',inst.checked);});
+  }
+
+  /* ---------- active chapter ---------- */
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+    toc.querySelectorAll('a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);});
+    jump.value=e.target.id;}});},{rootMargin:'-30% 0px -60% 0px'});
+  sections.forEach(function(s){io.observe(s);});
+})();
+</script>
+</body>
+</html>
