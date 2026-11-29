@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to GeoServer 3</title>
+<meta name="description" content="Slides for the Introduction to GeoServer 3 workshop, Seminariile geo-spatial.org, Timișoara, 4 December 2026.">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f3f6f9; --fg:#18222d; --muted:#5b6876; --line:#dbe2ea;
+  --accent:#1667a8; --accent-soft:#e6f0f9; --ok:#1e7d4f; --ok-soft:#e4f4ec; --warn:#9a5b00; --warn-soft:#fdf3e1;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0f151b;overflow:hidden}
+body{font:24px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;color:var(--fg)}
+#deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--bg);padding:64px 80px 56px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.slide h1{font-size:64px;line-height:1.1;margin:0 0 .25em;letter-spacing:-.01em}
+.slide h2{font-size:44px;line-height:1.15;margin:0 0 .6em;letter-spacing:-.01em}
+.slide h2 small{display:block;font-size:22px;font-weight:500;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;margin-bottom:.35em}
+.slide p{margin:.3em 0}
+.slide ul{margin:.2em 0;padding-left:1.1em}
+.slide li{margin:.35em 0}
+.slide li::marker{color:var(--accent)}
+.muted{color:var(--muted)}
+.big{font-size:34px;line-height:1.35}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg2);padding:.08em .35em;border-radius:5px}
+pre{font-family:var(--mono);font-size:19px;line-height:1.5;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:.4em 0;white-space:pre-wrap;word-break:break-all}
+pre b{color:var(--accent);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:21px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:18px;text-transform:uppercase;letter-spacing:.04em}
+td:first-child{font-weight:600;white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:48px;flex:1;min-height:0}
+.cards{display:grid;gap:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 22px;background:var(--bg2)}
+.card b{display:block;font-size:26px;margin-bottom:.15em}
+.card.blue{background:var(--accent-soft);border-color:var(--accent)}
+.card.green{background:var(--ok-soft);border-color:var(--ok)}
+.card.amber{background:var(--warn-soft);border-color:var(--warn)}
+.kicker{font-size:22px;color:var(--accent);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.quote{font-size:34px;line-height:1.35;border-left:6px solid var(--accent);padding:6px 0 6px 28px;margin:.4em 0}
+.quote cite{display:block;font-size:20px;font-style:normal;color:var(--muted);margin-top:.6em}
+.num{font-size:84px;font-weight:800;color:var(--accent);line-height:1}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:.4em 0 .8em}
+.nums div p{margin-top:.3em;color:var(--muted);font-size:22px}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:30px;position:relative}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:15px;height:4px;background:var(--line)}
+.timeline div{position:relative;padding-top:46px;padding-right:20px}
+.timeline div::before{content:"";position:absolute;left:0;top:4px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:5px solid var(--accent)}
+.timeline div.now::before{background:var(--accent)}
+.timeline b{display:block;font-size:30px;color:var(--accent)}
+.timeline span{font-size:21px}
+.foot{position:absolute;left:80px;right:80px;bottom:34px;display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.title-slide{justify-content:center;background:linear-gradient(135deg,#0f3d63 0%,#1667a8 100%);color:#fff}
+.title-slide h1{font-size:80px}
+.title-slide .muted,.title-slide .foot{color:rgba(255,255,255,.78)}
+.title-slide .kicker{color:#bfe0ff}
+.title-slide .who{margin-top:56px;font-size:26px}
+.title-slide .who b{display:block;font-size:30px;color:#fff}
+.section{justify-content:center;background:var(--accent-soft)}
+.section h2{font-size:64px}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram text{font-family:system-ui,sans-serif}
+.url{font-size:40px;font-weight:700;color:var(--accent);word-break:break-all}
+#bar{position:fixed;left:0;bottom:0;height:5px;background:#3d8fd6;transition:width .25s;z-index:5}
+#count{position:fixed;right:14px;bottom:12px;font:14px system-ui,sans-serif;color:#8fa1b3;z-index:5}
+#help{position:fixed;left:14px;bottom:12px;font:14px system-ui,sans-serif;color:#8fa1b3;z-index:5}
+@media print{
+  html,body{overflow:visible;background:#fff}
+  #deck{position:static;transform:none!important;width:auto;height:auto}
+  .slide{display:flex!important;position:relative;width:1280px;height:720px;break-after:page;page-break-after:always}
+  #bar,#count,#help{display:none}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 1 -->
+<section class="slide title-slide">
+  <div class="kicker">Seminariile geo-spatial.org · Timișoara · 4 December 2026</div>
+  <h1>Introduction to<br>GeoServer 3</h1>
+  <p class="muted big">Publishing maps and data on the web, with open standards</p>
+  <div class="who"><b>Ionut Ungurianu</b>Lead GIS Engineer @ Quarticle · ionut.ungurianu@quarticle.ro</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2><small>Today</small>Three hours, one goal</h2>
+  <p class="big">Understand how GeoServer works, and publish your own datasets with it.</p>
+  <div class="cols" style="margin-top:28px">
+    <div class="cards">
+      <div class="card"><b>1 · This presentation</b>What GeoServer is, OGC standards, a bit of history, GeoServer 2 → 3</div>
+      <div class="card"><b>2 · Hands-on</b>Publish a vector and a raster, style them, combine them</div>
+    </div>
+    <div class="cards">
+      <div class="card"><b>3 · Use it</b>Request maps and data through WMS and WFS, from a URL or from QGIS</div>
+      <div class="card"><b>4 · Bonus</b>Tile caching with GeoWebCache</div>
+    </div>
+  </div>
+  <div class="foot"><span>Introduction to GeoServer 3</span><span>quarticles.github.io/introducere-geoserver3</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2><small>The problem</small>You have data. Others need it.</h2>
+  <div class="cols">
+    <div>
+      <p class="kicker">You have</p>
+      <ul>
+        <li>Files: GeoPackage, Shapefile, GeoTIFF</li>
+        <li>Databases: PostGIS, Oracle…</li>
+        <li>Updated often, sometimes large</li>
+      </ul>
+    </div>
+    <div>
+      <p class="kicker">They need</p>
+      <ul>
+        <li>A web map in a browser</li>
+        <li>A layer in QGIS or ArcGIS</li>
+        <li>The data itself, for an analysis or an app</li>
+        <li>Always the current version</li>
+      </ul>
+    </div>
+  </div>
+  <p class="big">Emailing files does not scale. <b>Publishing a service</b> does.</p>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2><small>What it is</small>GeoServer</h2>
+  <p class="big">An open source server, written in Java, that <b>publishes geospatial data on the web using open standards</b>.</p>
+  <ul style="margin-top:20px">
+    <li>Implements the OGC standards <b>WMS</b>, <b>WFS</b>, <b>WCS</b> and <b>WMTS</b></li>
+    <li>Built on <b>GeoTools</b>, an open source Java GIS toolkit</li>
+    <li>Free software, licensed under the <b>GNU GPL</b> (version 2 or later)</li>
+    <li>A project of the <b>Open Source Geospatial Foundation (OSGeo)</b>, with a worldwide community of users and developers</li>
+  </ul>
+  <div class="foot"><span>Sources: geoserver.org/about · docs.geoserver.org → Introduction</span><span></span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2><small>Where it sits</small>Between your data and every client</h2>
+  <div class="diagram" style="margin-top:10px">
+  <svg viewBox="0 0 1120 420" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6876"/></marker></defs>
+    <g font-size="22">
+      <text x="20" y="30" fill="#5b6876" font-weight="600">DATA</text>
+      <g fill="#f3f6f9" stroke="#dbe2ea" stroke-width="2">
+        <rect x="20" y="50" width="250" height="64" rx="10"/><rect x="20" y="130" width="250" height="64" rx="10"/>
+        <rect x="20" y="210" width="250" height="64" rx="10"/><rect x="20" y="290" width="250" height="64" rx="10"/>
+      </g>
+      <g fill="#18222d"><text x="40" y="90">GeoPackage</text><text x="40" y="170">Shapefile</text><text x="40" y="250">PostGIS</text><text x="40" y="330">GeoTIFF</text></g>
+      <rect x="420" y="110" width="280" height="200" rx="16" fill="#1667a8"/>
+      <text x="560" y="200" fill="#fff" font-size="34" font-weight="800" text-anchor="middle">GeoServer</text>
+      <text x="560" y="238" fill="#cfe6fb" font-size="20" text-anchor="middle">workspaces · stores · layers</text>
+      <text x="560" y="264" fill="#cfe6fb" font-size="20" text-anchor="middle">styles · layer groups</text>
+      <text x="850" y="30" fill="#5b6876" font-weight="600">CLIENTS</text>
+      <g fill="#e4f4ec" stroke="#1e7d4f" stroke-width="2">
+        <rect x="850" y="50" width="250" height="64" rx="10"/><rect x="850" y="130" width="250" height="64" rx="10"/>
+        <rect x="850" y="210" width="250" height="64" rx="10"/><rect x="850" y="290" width="250" height="64" rx="10"/>
+      </g>
+      <g fill="#18222d"><text x="870" y="90">QGIS</text><text x="870" y="170">OpenLayers / Leaflet</text><text x="870" y="250">ArcGIS</text><text x="870" y="330">Your own app</text></g>
+    </g>
+    <g stroke="#5b6876" stroke-width="2.5" marker-end="url(#a)">
+      <line x1="270" y1="82" x2="415" y2="160"/><line x1="270" y1="162" x2="415" y2="195"/>
+      <line x1="270" y1="242" x2="415" y2="225"/><line x1="270" y1="322" x2="415" y2="260"/>
+      <line x1="700" y1="160" x2="845" y2="82"/><line x1="700" y1="195" x2="845" y2="162"/>
+      <line x1="700" y1="225" x2="845" y2="242"/><line x1="700" y1="260" x2="845" y2="322"/>
+    </g>
+    <text x="560" y="390" fill="#1667a8" font-size="24" font-weight="700" text-anchor="middle">WMS · WFS · WCS · WMTS</text>
+  </svg>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2><small>Standards</small>Why OGC matters</h2>
+  <p class="big">The <b>Open Geospatial Consortium</b> defines open standards for geospatial data on the web.</p>
+  <div class="cols" style="margin-top:24px">
+    <div class="cards">
+      <div class="card blue"><b>Interoperability</b>A server and a client written by different teams work together without knowing anything about each other.</div>
+    </div>
+    <div class="cards">
+      <div class="card green"><b>No vendor lock-in</b>Change the server or the client; the other side keeps working, because both speak the standard.</div>
+    </div>
+  </div>
+  <p style="margin-top:24px">One GeoServer layer can be used, unchanged, in QGIS, ArcGIS, OpenLayers, Leaflet, or a script.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2><small>The four services</small>What each one gives you</h2>
+  <table>
+    <tr><th>Service</th><th>You get</th><th>Typical use</th></tr>
+    <tr><td>WMS · Web Map Service</td><td>A map <b>image</b> (PNG, JPEG, PDF…)</td><td>Show a map in a browser or in QGIS</td></tr>
+    <tr><td>WFS · Web Feature Service</td><td>The vector <b>data</b>: geometries and attributes</td><td>Analysis, editing, download, apps</td></tr>
+    <tr><td>WCS · Web Coverage Service</td><td>The raw <b>raster</b> values</td><td>Elevation, imagery, models</td></tr>
+    <tr><td>WMTS · Web Map Tile Service</td><td>The map cut into <b>tiles</b>, served from a cache</td><td>Fast basemaps</td></tr>
+  </table>
+  <p class="big" style="margin-top:28px">WMS: you <b>look</b> at the data. WFS: you <b>use</b> the data.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2><small>WMS</small>A map is just a URL</h2>
+<pre>http://localhost:8080/geoserver/tutorial/wms?service=WMS&amp;request=<b>GetMap</b>
+  &amp;layers=<b>tutorial:basemap</b>
+  &amp;bbox=<b>20,43.5,30,48.5</b>&amp;srs=<b>EPSG:4326</b>
+  &amp;width=<b>800</b>&amp;height=<b>400</b>&amp;format=<b>image/png</b></pre>
+  <div class="cols" style="margin-top:18px;grid-template-columns:repeat(3,1fr);gap:24px">
+    <div class="card"><b>GetCapabilities</b>What layers, styles and projections does the server offer?</div>
+    <div class="card"><b>GetMap</b>Draw these layers, for this area, at this size, in this format.</div>
+    <div class="card"><b>GetFeatureInfo</b>What is at the point I clicked?</div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2><small>WFS</small>The data, not the picture</h2>
+<pre>http://localhost:8080/geoserver/tutorial/ows?service=WFS&amp;request=<b>GetFeature</b>
+  &amp;typeNames=<b>tutorial:countries</b>&amp;outputFormat=<b>application/json</b>
+  &amp;CQL_FILTER=<b>CONTINENT='Europe'</b></pre>
+<pre>{ "type": "FeatureCollection",
+  "features": [ { "properties": { "NAME": "Romania", "POP_EST": 19356544,
+                                  "CONTINENT": "Europe" }, "geometry": … } ] }</pre>
+  <p>Real geometries and attributes, filtered on the server. <span class="muted">CQL_FILTER is a GeoServer extension to the standard, handy for quick tests.</span></p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2><small>Concepts</small>Five words for the rest of the day</h2>
+  <table>
+    <tr><td>Workspace</td><td>A container that organizes everything else; prefixes layer names: <code>tutorial:countries</code></td></tr>
+    <tr><td>Store</td><td>The connection to a data source: <i>where</i> the data is and <i>how</i> to read it</td></tr>
+    <tr><td>Layer</td><td>A dataset from a store, published: name, title, coordinate system, extent, style</td></tr>
+    <tr><td>Style</td><td>The drawing rules; the core format is <b>SLD</b>, an OGC standard in XML</td></tr>
+    <tr><td>Layer group</td><td>Several layers, in order, published under one name</td></tr>
+  </table>
+  <p style="margin-top:22px" class="muted">All of it is saved as files in one folder: the <b>data directory</b>.</p>
+</section>
+
+<!-- 11 -->
+<section class="slide section">
+  <div class="kicker">A bit of history</div>
+  <h2>Now in its third decade</h2>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h2><small>2001</small>Where it started</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Started in <b>2001</b> by <b>The Open Planning Project (TOPP)</b>, a non-profit technology incubator in New York</li>
+        <li>Goal: tools for open democracy, citizen involvement in government and urban planning, which needed <b>shared spatial data</b></li>
+        <li>The same people founded <b>GeoTools</b>, the Java GIS toolkit GeoServer is built on</li>
+      </ul>
+    </div>
+    <div>
+      <div class="quote">“The GeoServer founders envisioned a Geospatial Web, analogous to the World Wide Web.”<cite>GeoServer documentation, History</cite></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h2><small>An ecosystem</small>Growing up together</h2>
+  <div class="cols" style="grid-template-columns:repeat(2,1fr);gap:22px">
+    <div class="cards">
+      <div class="card"><b>OGC standards</b>WFS and WMS were being written at the same time GeoServer started</div>
+      <div class="card"><b>PostGIS</b>From Refractions Research: a free spatial database GeoServer could connect to</div>
+    </div>
+    <div class="cards">
+      <div class="card"><b>QGIS</b>Started in the same period, as a desktop GIS</div>
+      <div class="card"><b>OpenLayers</b>Created by MetaCarta, for maps in the browser</div>
+    </div>
+  </div>
+  <p style="margin-top:22px">GeoServer later joined <b>OSGeo</b>, which became the project's home. <span class="muted">Source: docs.geoserver.org → Introduction → History</span></p>
+</section>
+
+<!-- 14 -->
+<section class="slide section">
+  <div class="kicker">From GeoServer 2 to GeoServer 3</div>
+  <h2>Why a new major version?</h2>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <h2><small>The trigger</small>The foundations were ageing</h2>
+  <div class="quote">“By January 2025, Spring 5 will no longer receive security updates, leaving systems vulnerable.”<cite>GeoServer 3 crowdfunding page, geoserver.org/sponsor/gs3-crowdfunding</cite></div>
+  <ul style="margin-top:24px">
+    <li>GeoServer 2.x was built on Spring Framework 5</li>
+    <li>Moving to current Spring and Jakarta EE changes how GeoServer is built and deployed</li>
+    <li>The work was paid for by a <b>dedicated crowdfunding campaign</b></li>
+  </ul>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <h2><small>Crowdfunding</small>Funded by its community</h2>
+  <div class="nums">
+    <div><div class="num">€550k</div><p>total target</p></div>
+    <div><div class="num">3 × €50k</div><p>Camptocamp, GeoCat, GeoSolutions</p></div>
+    <div><div class="num">€400k</div><p>raised from the community</p></div>
+  </div>
+  <ul>
+    <li>Sponsors pledged first; nobody was invoiced until the full target was reached</li>
+    <li>Target met and exceeded in <b>May 2025</b></li>
+    <li>Supporters: companies, public institutions (IGN France, DLR, NOAA's National Ocean Service, Comune di Genova, Dorset Council…) and individual donors</li>
+  </ul>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <h2><small>Timeline</small>From pledge to release</h2>
+  <div class="timeline">
+    <div><b>May 2025</b><span>Crowdfunding target reached, the work is underway</span></div>
+    <div><b>11 Jun 2026</b><span>GeoServer 3.0.0 released</span></div>
+    <div class="now"><b>19 Oct 2026</b><span>GeoServer 3.0.2, the version we use today</span></div>
+    <div><b>2.28.x</b><span>Still released for existing installations (2.28.6, Oct 2026)</span></div>
+  </div>
+  <div class="foot"><span>Sources: geoserver.org blog and release notes</span><span></span></div>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <h2><small>What changed</small>GeoServer 3 at a glance</h2>
+  <table>
+    <tr><td>Frameworks</td><td>Spring Framework 7, Spring Security 7, Jakarta EE Servlet API 6.1</td></tr>
+    <tr><td>Running it</td><td>Java 17 or 21 · Tomcat 11 or Jetty 12.1 <span class="muted">(2.28 ran on Tomcat 9)</span></td></tr>
+    <tr><td>Interface</td><td>Context-driven navigation, search, responsive theme, dark mode, full-screen OpenLayers 10 preview</td></tr>
+    <tr><td>Images</td><td>Image processing migrated to ImageN</td></tr>
+    <tr><td>Security</td><td>OpenID Connect (OIDC) is now an official extension</td></tr>
+    <tr><td>Slimmer core</td><td>WCS 1.0/1.1, KML output, ArcGrid, World Image moved to extensions; H2 no longer provided</td></tr>
+    <tr><td>Docs</td><td>Rewritten in Markdown (MkDocs)</td></tr>
+  </table>
+</section>
+
+<!-- 19 -->
+<section class="slide">
+  <h2><small>What did not change</small>The concepts</h2>
+  <p class="big">Workspaces, stores, layers, styles, layer groups, WMS and WFS work exactly as in GeoServer 2. The data directory format is unchanged.</p>
+  <div class="card green" style="margin-top:30px"><b>Good news for today</b>Everything you learn in this workshop also applies to a GeoServer 2 installation. Only the look of the interface differs.</div>
+</section>
+
+<!-- 20 -->
+<section class="slide section">
+  <div class="kicker">Hands-on</div>
+  <h2>Let's publish something</h2>
+</section>
+
+<!-- 21 -->
+<section class="slide">
+  <h2><small>The workbook</small>Two tabs, side by side</h2>
+  <div class="cols">
+    <div>
+      <p class="kicker">Left: the workbook</p>
+      <p class="url">quarticles.github.io/<br>introducere-geoserver3</p>
+      <p class="kicker" style="margin-top:28px">Right: your GeoServer</p>
+      <p class="url">localhost:8080/geoserver</p>
+    </div>
+    <div class="cards">
+      <div class="card"><b>Natural Earth data</b>World countries (GeoPackage) and shaded relief (GeoTIFF)</div>
+      <div class="card"><b>Follows the official docs</b>The GeoServer <i>Getting Started</i> tutorials</div>
+      <div class="card"><b>Tick as you go</b>Each step has a checkbox; green boxes tell you what you should see</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide">
+  <h2><small>Is it running?</small>Start GeoServer</h2>
+<pre>docker run -d --name geoserver -p 8080:8080 \
+  -v "$PWD/geoserver_data:/opt/geoserver_data" \
+  docker.osgeo.org/geoserver:3.0.2</pre>
+  <ul>
+    <li>Windows (PowerShell): <code>${PWD}</code> and a backtick <code>`</code> at the end of each line, see chapter 0</li>
+    <li>Port taken? Use <code>-p 8090:8080</code> and set the port at the top of the workbook</li>
+    <li>Then add <code>SR_50M.tif</code> to <code>geoserver_data/data/ne/</code></li>
+  </ul>
+  <p class="big" style="margin-top:20px">Log in: <code>admin</code> / <code>geoserver</code></p>
+</section>
+
+<!-- 23 -->
+<section class="slide title-slide">
+  <div class="kicker">Questions? Later, or now</div>
+  <h1>Thank you</h1>
+  <div class="who"><b>Ionut Ungurianu</b>Lead GIS Engineer @ Quarticle · ionut.ungurianu@quarticle.ro</div>
+  <p class="muted" style="margin-top:36px">Workbook: quarticles.github.io/introducere-geoserver3 · Docs: docs.geoserver.org · Project: geoserver.org</p>
+</section>
+
+</div>
+<div id="bar"></div><div id="count"></div><div id="help">← → navigate · F fullscreen</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0;
+  function fit(){var s=Math.min(window.innerWidth/1280,window.innerHeight/720);deck.style.transform='translate(-50%,-50%) scale('+s+')';}
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('on',k===i);});
+    document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('bar').style.width=(100*(i+1)/slides.length)+'%';
+    if(location.hash!=='#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+    if(i>0){var h=document.getElementById('help'); if(h) h.remove();}
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='Enter'){e.preventDefault();go(i+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();go(i-1);}
+    else if(e.key==='Home'){go(0);} else if(e.key==='End'){go(slides.length-1);}
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();} else {document.exitFullscreen();} }
+  });
+  document.addEventListener('click',function(e){ if(e.target.closest('a'))return; go(e.clientX>window.innerWidth/3?i+1:i-1); });
+  var x0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?i+1:i-1);x0=null;});
+  window.addEventListener('resize',fit);
+  window.addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(n&&n-1!==i)go(n-1);});
+  fit(); go((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>
